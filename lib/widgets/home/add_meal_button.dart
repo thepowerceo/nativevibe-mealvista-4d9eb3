@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:macro_muse/gen_l10n/app_localizations.dart';
-// kIsWeb guard: permission_handler has no web support — wrap usage in if (!kIsWeb)
+// kIsWeb guard: permission_handler has no web support â wrap usage in if (!kIsWeb)
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/foundation.dart'; // For kIsWeb
 

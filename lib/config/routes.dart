@@ -1,66 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:macro_muse/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/screens/analysis_screen.dart';
+import 'package:macro_muse/screens/history_screen.dart';
 import 'package:macro_muse/screens/home_screen.dart';
-import 'package:macro_muse/screens/camera_screen.dart';
 import 'package:macro_muse/screens/manual_meal_entry_screen.dart';
-import 'package:macro_muse/screens/history_screen.dart'; // New import
-import 'package:macro_muse/screens/nutrition_dashboard_screen.dart'; // New import
-import 'package:macro_muse/screens/profile_screen.dart'; // Assuming profile screen exists
+import 'package:macro_muse/screens/meal_capture_screen.dart';
+import 'package:macro_muse/screens/profile_screen.dart';
 
-// ARCHITECTURE: GoRouter configuration for app navigation.
+// ARCHITECTURE: GoRouter for declarative navigation
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/', // USER_DECISION: Start at the home screen
+  initialLocation: '/home',
   routes: <RouteBase>[
     ShellRoute(
       builder: (BuildContext context, GoRouterState state, Widget child) {
-        // USER_DECISION: Use a BottomNavigationBar for main navigation.
         return _ScaffoldWithNavBar(child: child);
       },
       routes: <RouteBase>[
         GoRoute(
-          path: '/',
+          path: '/home',
           builder: (BuildContext context, GoRouterState state) {
             return const HomeScreen();
-          },
-        ),
+          }),
         GoRoute(
-          path: '/history', // New route
+          path: '/history',
           builder: (BuildContext context, GoRouterState state) {
             return const HistoryScreen();
-          },
-        ),
+          }),
         GoRoute(
-          path: '/dashboard', // New route
-          builder: (BuildContext context, GoRouterState state) {
-            return const NutritionDashboardScreen();
-          },
-        ),
-        GoRoute(
-          path: '/profile', // Assuming profile screen exists
+          path: '/profile',
           builder: (BuildContext context, GoRouterState state) {
             return const ProfileScreen();
-          },
-        ),
-      ],
-    ),
-    // Routes without bottom navigation bar
+          }),
+      ]),
     GoRoute(
-      path: '/camera',
+      path: '/capture',
       builder: (BuildContext context, GoRouterState state) {
-        return const CameraScreen();
-      },
-    ),
+        return const MealCaptureScreen();
+      }),
     GoRoute(
-      path: '/manual_meal_entry',
+      path: '/analysis',
+      builder: (BuildContext context, GoRouterState state) {
+        final String imagePath = state.extra as String;
+        return AnalysisScreen(imagePath: imagePath);
+      }),
+    GoRoute(
+      path: '/manual-entry',
       builder: (BuildContext context, GoRouterState state) {
         return const ManualMealEntryScreen();
-      },
-    ),
-  ],
-);
+      }),
+  ]);
 
-// ARCHITECTURE: Helper widget for Scaffold with BottomNavigationBar.
 class _ScaffoldWithNavBar extends StatelessWidget {
   const _ScaffoldWithNavBar({required this.child});
 
@@ -68,7 +58,7 @@ class _ScaffoldWithNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
@@ -78,41 +68,31 @@ class _ScaffoldWithNavBar extends StatelessWidget {
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
             selectedIcon: const Icon(Icons.home),
-            label: appLocalizations.homeTabLabel, // l10n: "Home"
+            label: localizations.homeTab, // l10n: "Home"
           ),
           NavigationDestination(
-            icon: const Icon(Icons.history_outlined),
+            icon: const Icon(Icons.history_toggle_off_outlined),
             selectedIcon: const Icon(Icons.history),
-            label: appLocalizations.historyTabLabel, // l10n: "History"
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.dashboard_outlined),
-            selectedIcon: const Icon(Icons.dashboard),
-            label: appLocalizations.dashboardTabLabel, // l10n: "Dashboard"
+            label: localizations.historyTab, // l10n: "History"
           ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline),
             selectedIcon: const Icon(Icons.person),
-            label: appLocalizations.profileTabLabel, // l10n: "Profile"
+            label: localizations.profileTab, // l10n: "Profile"
           ),
-        ],
-      ),
-    );
+        ]));
   }
 
   int _calculateSelectedIndex(BuildContext context) {
     final String location = GoRouterState.of(context).uri.toString();
-    if (location == '/') {
+    if (location.startsWith('/home')) {
       return 0;
     }
     if (location.startsWith('/history')) {
       return 1;
     }
-    if (location.startsWith('/dashboard')) {
-      return 2;
-    }
     if (location.startsWith('/profile')) {
-      return 3;
+      return 2;
     }
     return 0;
   }
@@ -120,16 +100,13 @@ class _ScaffoldWithNavBar extends StatelessWidget {
   void _onItemTapped(int index, BuildContext context) {
     switch (index) {
       case 0:
-        context.go('/');
+        GoRouter.of(context).go('/home');
         break;
       case 1:
-        context.go('/history');
+        GoRouter.of(context).go('/history');
         break;
       case 2:
-        context.go('/dashboard');
-        break;
-      case 3:
-        context.go('/profile');
+        GoRouter.of(context).go('/profile');
         break;
     }
   }

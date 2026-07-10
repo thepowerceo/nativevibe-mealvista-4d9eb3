@@ -36,7 +36,7 @@ abstract class NvBridge {
           handler(_str('type'), _str('requestId'), _str('locale'));
         } catch (_) {/* swallow */}
       });
-    } catch (_) {/* DOM unavailable — non-iframe web tests */}
+    } catch (_) {/* DOM unavailable â non-iframe web tests */}
   }
 
   static void postToParent(Map<String, dynamic> payload) {

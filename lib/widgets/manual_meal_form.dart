@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:macro_muse/gen_l10n/app_localizations.dart'; // Assuming this exists
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/models/meal.dart';
 
 class ManualMealForm extends StatefulWidget {
   final Function(Map<String, dynamic>) onSave;
@@ -37,13 +38,17 @@ class _ManualMealFormState extends State<ManualMealForm> {
       });
 
       final mealData = {
-        'name': _mealNameController.text,
-        'calories': double.tryParse(_caloriesController.text) ?? 0.0,
-        'protein': double.tryParse(_proteinController.text) ?? 0.0,
-        'carbs': double.tryParse(_carbsController.text) ?? 0.0,
-        'fat': double.tryParse(_fatController.text) ?? 0.0,
-        'timestamp': DateTime.now().toIso8601String(),
-        // FUTURE_WORK: Add image URL if a photo was taken and processed
+        'meal_name': _mealNameController.text,
+        'estimated_calories': double.tryParse(_caloriesController.text) ?? 0.0,
+        'estimated_protein_g': double.tryParse(_proteinController.text) ?? 0.0,
+        'estimated_carbs_g': double.tryParse(_carbsController.text) ?? 0.0,
+        'estimated_fat_g': double.tryParse(_fatController.text) ?? 0.0,
+        'captured_at': DateTime.now().toIso8601String(),
+        'meal_type': 'meal', // Default to 'meal' for manual entry
+        'photo_url': '', // No photo for manual entry
+        'photo_storage_path': '', // No photo for manual entry
+        'analysis_status': 'completed', // Manual entry is considered completed
+        'identified_items': [], // No AI identified items for manual entry
       };
 
       await widget.onSave(mealData);
@@ -141,13 +146,13 @@ class _ManualMealFormState extends State<ManualMealForm> {
             FilledButton.icon(
               onPressed: _isLoading ? null : _submitForm,
               icon: _isLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: Colors.white,
-                        semanticLabel: 'Saving meal', // l10n: "Saving meal"
+                        semanticLabel: AppLocalizations.of(context)!.savingMeal, // l10n: "Saving meal"
                       ),
                     )
                   : const Icon(Icons.save),

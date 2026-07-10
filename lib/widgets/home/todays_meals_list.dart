@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:macro_muse/models/meal_log.dart';
+import 'package:macro_muse/models/meal_entry.dart';
 import 'package:macro_muse/widgets/home/meal_log_card.dart';
-import 'package:macro_muse/widgets/shared/shimmer_effect.dart';
 import 'package:macro_muse/widgets/shared/meal_log_skeleton.dart';
 import 'package:macro_muse/gen_l10n/app_localizations.dart';
 
 class TodaysMealsList extends StatelessWidget {
-  final List<MealLog> meals;
+  final List<MealEntry> meals;
   final bool isLoading;
   final String? error;
 
@@ -38,7 +37,8 @@ class TodaysMealsList extends StatelessWidget {
       itemBuilder: (BuildContext context, int index) {
         return MealLogCard(meal: meals[index]);
       },
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 12));
+      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 12),
+    );
   }
 }
 
@@ -48,7 +48,8 @@ class _LoadingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      children: List.generate(3, (int index) => const MealLogSkeleton()));
+      children: List.generate(3, (int index) => const MealLogSkeleton()),
+    );
   }
 }
 
@@ -69,18 +70,24 @@ class _ErrorState extends StatelessWidget {
               Icons.error_outline,
               color: Theme.of(context).colorScheme.error,
               size: 48,
-              semanticLabel: 'Error'),
+              semanticLabel: 'Error',
+            ),
             const SizedBox(height: 16),
             Text(
               appLocalizations.errorLoadingMeals, // l10n: "Error loading meals"
               style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text(
               error,
               style: Theme.of(context).textTheme.bodySmall,
-              textAlign: TextAlign.center),
-          ])));
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -100,18 +107,25 @@ class _EmptyState extends StatelessWidget {
               Icons.fastfood_outlined,
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
               size: 64,
-              semanticLabel: 'No meals'),
+              semanticLabel: 'No meals',
+            ),
             const SizedBox(height: 24),
             Text(
               appLocalizations.noMealsLoggedToday, // l10n: "No meals logged yet today"
               style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text(
               appLocalizations.useCameraButtonToStart, // l10n: "Use the camera button below to get started!"
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
-              textAlign: TextAlign.center),
-          ])));
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

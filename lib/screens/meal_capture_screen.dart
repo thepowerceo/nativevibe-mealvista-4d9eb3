@@ -1,27 +1,19 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+
 // kIsWeb guard: camera has no web support — wrap usage in if (!kIsWeb)
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/widgets/capture/image_input_area.dart';
 // kIsWeb guard: permission_handler has no web support — wrap usage in if (!kIsWeb)
 import 'package:permission_handler/permission_handler.dart';
-import 'package:flutter/foundation.dart';
-import 'package:provider/provider.dart';
-import 'package:macro_muse/widgets/manual_meal_form.dart';
-import 'package:macro_muse/providers/meal_provider.dart'; // Assuming this exists
-import 'package:macro_muse/gen_l10n/app_localizations.dart'; // Assuming this exists
 
-// ARCHITECTURE: Enum for camera state management
-enum _CameraState {
-  loading,
-  available,
-  unavailable,
-  permissionDenied,
-}
+enum _UIMode { camera, gallery, manual }
 
-// ARCHITECTURE: Enum for UI mode selection
-enum _UIMode {
-  camera,
-  manual,
-}
+enum _CameraState { initial, loading, ready, error, noPermission }
 
 class MealCaptureScreen extends StatefulWidget {
   const MealCaptureScreen({super.key});
@@ -30,74 +22,82 @@ class MealCaptureScreen extends StatefulWidget {
   State<MealCaptureScreen> createState() => _MealCaptureScreenState();
 }
 
-class _MealCaptureScreenState extends State<MealCaptureScreen> with WidgetsBindingObserver {
+class _MealCaptureScreenState extends State<MealCaptureScreen> {
   CameraController? _cameraController;
-  _CameraState _cameraState = _CameraState.loading;
-  _UIMode _uiMode = _UIMode.camera; // USER_DECISION: Default to camera if available
+  Future<void>? _initializeControllerFuture;
+  _CameraState _cameraState = _CameraState.initial;
+  XFile? _capturedImage;
+  _UIMode _uiMode = _UIMode.camera;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _initializeCameraAndPermissions();
+    _checkCameraPermissionAndInitialize();
   }
 
-  // TRADEOFF: Using kIsWeb to handle camera unavailability on web.
-  // FUTURE_WORK: Implement a more robust platform-specific camera initialization.
-  Future<void> _initializeCameraAndPermissions() async {
+  Future<void> _checkCameraPermissionAndInitialize() async {
     if (kIsWeb) {
+      // ARCHITECTURE: Web does not support camera plugin directly, fallback to gallery/manual.
       setState(() {
-        _cameraState = _CameraState.unavailable;
-        _uiMode = _UIMode.manual; // Default to manual on web
+        _uiMode = _UIMode.gallery;
+        _cameraState = _CameraState.noPermission;
       });
       return;
     }
 
-    final status = await Permission.camera.request();
+    final status = await Permission.camera.status;
     if (status.isGranted) {
-      try {
-        final cameras = await availableCameras();
-        if (cameras.isEmpty) {
-          setState(() {
-            _cameraState = _CameraState.unavailable;
-            _uiMode = _UIMode.manual;
-          });
-          return;
-        }
-        _cameraController = CameraController(
-          cameras[0],
-          ResolutionPreset.medium,
-          enableAudio: false);
-        await _cameraController!.initialize();
+      _initializeCamera();
+    } else if (status.isDenied || status.isRestricted || status.isPermanentlyDenied) {
+      setState(() {
+        _cameraState = _CameraState.noPermission;
+        _uiMode = _UIMode.manual; // USER_DECISION: Default to manual entry if camera permission is denied
+      });
+    } else {
+      // Request permission if not determined yet
+      final result = await Permission.camera.request();
+      if (result.isGranted) {
+        _initializeCamera();
+      } else {
         setState(() {
-          _cameraState = _CameraState.available;
-          _uiMode = _UIMode.camera;
-        });
-      } on CameraException catch (e) {
-        debugPrint('Camera error: $e');
-        setState(() {
-          _cameraState = _CameraState.unavailable;
-          _uiMode = _UIMode.manual;
+          _cameraState = _CameraState.noPermission;
+          _uiMode = _UIMode.manual; // USER_DECISION: Default to manual entry if camera permission is denied after request
         });
       }
-    } else {
+    }
+  }
+
+  Future<void> _initializeCamera() async {
+    setState(() {
+      _cameraState = _CameraState.loading;
+    });
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) {
+        throw Exception('No cameras found');
+      }
+      _cameraController = CameraController(
+        cameras.first,
+        ResolutionPreset.medium,
+        enableAudio: false);
+      _initializeControllerFuture = _cameraController!.initialize();
+      await _initializeControllerFuture;
       setState(() {
-        _cameraState = _CameraState.permissionDenied;
-        _uiMode = _UIMode.manual; // Default to manual if permission denied
+        _cameraState = _CameraState.ready;
+      });
+    } catch (e) {
+      debugPrint('Error initializing camera: $e');
+      setState(() {
+        _cameraState = _CameraState.error;
+        _uiMode = _UIMode.manual; // USER_DECISION: Fallback to manual entry if camera initialization fails
       });
     }
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_cameraController == null || !_cameraController!.value.isInitialized) {
-      return;
-    }
-    if (state == AppLifecycleState.inactive) {
-      _cameraController?.dispose();
-    } else if (state == AppLifecycleState.resumed) {
-      _initializeCameraAndPermissions(); // Re-initialize camera on resume
-    }
+  void dispose() {
+    _cameraController?.dispose();
+    super.dispose();
   }
 
   Future<void> _takePicture() async {
@@ -105,118 +105,214 @@ class _MealCaptureScreenState extends State<MealCaptureScreen> with WidgetsBindi
       return;
     }
     try {
+      await _initializeControllerFuture;
       final image = await _cameraController!.takePicture();
-      // USER_DECISION: Simulate AI processing and then switch to manual form for confirmation/editing.
-      // FUTURE_WORK: Integrate actual AI image processing here.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.imageCapturedProcessing)), // l10n: "Image captured, processing..."
-      );
-      // For now, after capture, we'll just switch to manual form to simulate AI output
-      // and allow user to confirm/edit.
       setState(() {
-        _uiMode = _UIMode.manual;
+        _capturedImage = image;
       });
-    } on CameraException catch (e) {
+      _navigateToAnalysis(image.path);
+    } catch (e) {
       debugPrint('Error taking picture: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.failedToCaptureImage)), // l10n: "Failed to capture image."
+        SnackBar(content: Text(AppLocalizations.of(context)!.cameraCaptureFailed)), // l10n: "Failed to capture image."
       );
-      setState(() {
-        _uiMode = _UIMode.manual; // Fallback to manual on capture failure
-      });
     }
   }
 
-  void _onSaveMeal(Map<String, dynamic> mealData) async {
-    final mealProvider = context.read<MealProvider>();
-    try {
-      await mealProvider.addMeal(mealData);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.mealSavedSuccessfully)), // l10n: "Meal saved successfully!"
-        );
-        Navigator.of(context).pop(); // Go back after saving
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${AppLocalizations.of(context)!.failedToSaveMeal}: $e')), // l10n: "Failed to save meal"
-        );
-      }
+  Future<void> _pickImageFromGallery() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() {
+        _capturedImage = image;
+      });
+      _navigateToAnalysis(image.path);
     }
+  }
+
+  void _navigateToAnalysis(String imagePath) {
+    context.push('/analysis', extra: imagePath);
+  }
+
+  void _navigateToManualEntry() {
+    context.push('/manual-entry');
   }
 
   @override
   Widget build(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(appLocalizations.captureMeal), // l10n: "Capture Meal"
+        title: Text(localizations.mealCaptureTitle), // l10n: "Capture Meal"
         actions: [
-          if (_cameraState == _CameraState.available && !kIsWeb)
+          if (_uiMode != _UIMode.manual)
             IconButton(
-              icon: Icon(_uiMode == _UIMode.camera ? Icons.edit : Icons.camera_alt),
-              semanticLabel: _uiMode == _UIMode.camera ? appLocalizations.manualEntry : appLocalizations.cameraCapture, // l10n: "Manual Entry", "Camera Capture"
+              icon: const Icon(Icons.edit_note),
+              tooltip: localizations.manualEntryTooltip, // l10n: "Manual Entry"
               onPressed: () {
                 setState(() {
-                  _uiMode = _uiMode == _UIMode.camera ? _UIMode.manual : _UIMode.camera;
+                  _uiMode = _UIMode.manual;
+                });
+              }),
+          if (_uiMode != _UIMode.gallery)
+            IconButton(
+              icon: const Icon(Icons.photo_library),
+              tooltip: localizations.galleryTooltip, // l10n: "Pick from Gallery"
+              onPressed: () {
+                setState(() {
+                  _uiMode = _UIMode.gallery;
+                });
+              }),
+          if (_uiMode != _UIMode.camera && !kIsWeb && _cameraState != _CameraState.noPermission)
+            IconButton(
+              icon: const Icon(Icons.camera_alt),
+              tooltip: localizations.cameraTooltip, // l10n: "Use Camera"
+              onPressed: () {
+                setState(() {
+                  _uiMode = _UIMode.camera;
                 });
               }),
         ]),
-      body: _buildBody(appLocalizations),
-      floatingActionButton: _uiMode == _UIMode.camera && _cameraState == _CameraState.available && !kIsWeb
-          ? FloatingActionButton(
-              onPressed: _takePicture,
-              child: const Icon(Icons.camera),
-              semanticLabel: appLocalizations.takePicture, // l10n: "Take Picture"
-            )
-          : null,
+      body: _buildBody(localizations, colorScheme),
+      floatingActionButton: _buildFab(localizations),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);
   }
 
-  Widget _buildBody(AppLocalizations appLocalizations) {
-    if (_uiMode == _UIMode.manual) {
-      String? message;
-      if (_cameraState == _CameraState.permissionDenied) {
-        message = appLocalizations.cameraPermissionDeniedMessage; // l10n: "Camera permission denied. Please enable it in settings to use camera capture."
-      } else if (_cameraState == _CameraState.unavailable || kIsWeb) {
-        message = appLocalizations.cameraUnavailableMessage; // l10n: "Camera is not available on this device or platform. Please use manual entry."
-      } else if (_cameraState == _CameraState.loading) {
-        // TRADEOFF: If camera is stuck in loading and we default to manual, provide a message.
-        message = appLocalizations.cameraLoadingFallbackMessage; // l10n: "Camera is still loading or encountered an issue. Please use manual entry."
-      }
-
-      return Column(
-        children: [
-          if (message != null)
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                message,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-          Expanded(
-            child: ManualMealForm(onSave: _onSaveMeal),
-          ),
-        ],
-      );
-    } else if (_cameraState == _CameraState.loading) {
-      return Center(child: CircularProgressIndicator(semanticLabel: appLocalizations.loadingCamera)); // l10n: "Loading camera..."
-    } else if (_cameraState == _CameraState.available && _cameraController != null && _cameraController!.value.isInitialized) {
-      return Center(
-        child: CameraPreview(_cameraController!));
+  Widget _buildBody(AppLocalizations localizations, ColorScheme colorScheme) {
+    switch (_uiMode) {
+      case _UIMode.camera:
+        return _buildCameraView(localizations, colorScheme);
+      case _UIMode.gallery:
+        return _buildGalleryView(localizations, colorScheme);
+      case _UIMode.manual:
+        return _buildManualEntryView(localizations);
     }
-    // Fallback for any other unexpected camera state
-    return Center(child: Text(appLocalizations.cameraError)); // l10n: "Camera error or not available."
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _cameraController?.dispose();
-    super.dispose();
+  Widget _buildCameraView(AppLocalizations localizations, ColorScheme colorScheme) {
+    if (_cameraState == _CameraState.noPermission) {
+      return _buildPermissionDeniedView(localizations, colorScheme);
+    }
+    if (_cameraState == _CameraState.error) {
+      return _buildErrorView(localizations, colorScheme);
+    }
+    if (_cameraController == null || !_cameraController!.value.isInitialized) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return CameraPreview(_cameraController!);
+  }
+
+  Widget _buildGalleryView(AppLocalizations localizations, ColorScheme colorScheme) {
+    return ImageInputArea(
+      onTap: _pickImageFromGallery,
+      icon: Icons.photo_library,
+      label: localizations.pickImageFromGallery, // l10n: "Tap to pick image from gallery"
+    );
+  }
+
+  Widget _buildManualEntryView(AppLocalizations localizations) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.edit_note,
+            size: 96,
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.3)),
+          const SizedBox(height: 24),
+          Text(
+            localizations.manualEntryPrompt, // l10n: "Enter your meal details manually."
+            style: Theme.of(context).textTheme.headlineSmall,
+            textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32.0),
+            child: FilledButton(
+              onPressed: _navigateToManualEntry,
+              child: Text(localizations.startManualEntry), // l10n: "Start Manual Entry"
+            )),
+        ]));
+  }
+
+  Widget _buildPermissionDeniedView(AppLocalizations localizations, ColorScheme colorScheme) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.no_photography_outlined,
+              size: 96,
+              color: colorScheme.error.withOpacity(0.5)),
+            const SizedBox(height: 24),
+            Text(
+              localizations.cameraPermissionDeniedTitle, // l10n: "Camera Permission Denied"
+              style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            Text(
+              localizations.cameraPermissionDeniedBody, // l10n: "Please grant camera access in your device settings to use this feature."
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: colorScheme.onSurface.withOpacity(0.7)),
+              textAlign: TextAlign.center),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: () => openAppSettings(),
+              child: Text(localizations.openSettings), // l10n: "Open Settings"
+            ),
+          ])));
+  }
+
+  Widget _buildErrorView(AppLocalizations localizations, ColorScheme colorScheme) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.camera_alt_off_outlined,
+              size: 96,
+              color: colorScheme.error.withOpacity(0.5)),
+            const SizedBox(height: 24),
+            Text(
+              localizations.cameraErrorTitle, // l10n: "Camera Error"
+              style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            Text(
+              localizations.cameraErrorBody, // l10n: "Could not access the camera. Please try again or use manual entry."
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: colorScheme.onSurface.withOpacity(0.7)),
+              textAlign: TextAlign.center),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _initializeCamera,
+              child: Text(localizations.retryCamera), // l10n: "Retry Camera"
+            ),
+          ])));
+  }
+
+  Widget? _buildFab(AppLocalizations localizations) {
+    if (_uiMode == _UIMode.camera && _cameraState == _CameraState.ready) {
+      return FloatingActionButton(
+        onPressed: _takePicture,
+        child: const Icon(Icons.camera_alt));
+    } else if (_uiMode == _UIMode.gallery) {
+      return FloatingActionButton.extended(
+        onPressed: _pickImageFromGallery,
+        label: Text(localizations.pickImage), // l10n: "Pick Image"
+        icon: const Icon(Icons.photo_library));
+    } else if (_uiMode == _UIMode.manual) {
+      return FloatingActionButton.extended(
+        onPressed: _navigateToManualEntry,
+        label: Text(localizations.startManualEntry), // l10n: "Start Manual Entry"
+        icon: const Icon(Icons.edit_note));
+    }
+    return null;
   }
 }

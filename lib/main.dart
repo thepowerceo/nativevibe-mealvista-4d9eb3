@@ -41,7 +41,7 @@ import 'package:macro_muse/src/nv_locale_bridge.dart';
 import 'package:macro_muse/screens/home_screen.dart';
 import 'package:macro_muse/screens/camera_screen.dart';
 import 'package:macro_muse/screens/manual_meal_entry_screen.dart'; // Added manual meal entry screen
-// kIsWeb guard: camera has no web support — wrap usage in if (!kIsWeb)
+// kIsWeb guard: camera has no web support â wrap usage in if (!kIsWeb)
 import 'package:camera/camera.dart'; // Add this import
 
 /// The entry point of the CalorieCam application.
@@ -50,7 +50,7 @@ import 'package:camera/camera.dart'; // Add this import
 /// boot and respond to `nv-set-locale` postMessages from the parent
 /// iframe via the `NvBridge` facade. Native builds get the stub facade,
 /// so there are no `dart:html` / `dart:js_util` imports anywhere in
-/// this file — iOS/Android compile cleanly.
+/// this file â iOS/Android compile cleanly.
 class AppLocaleController {
   AppLocaleController._();
   static final AppLocaleController instance = AppLocaleController._();
@@ -63,7 +63,7 @@ class AppLocaleController {
 
   /// Cold-boot (SYNCHRONOUS): read `?lang=` via the bridge facade. Stub
   /// returns null on native, so this is a no-op there and `current` boots to
-  /// null → device/system locale. The persisted native choice is restored
+  /// null â device/system locale. The persisted native choice is restored
   /// asynchronously by [restorePersistedLocale] (called from main()), because
   /// SharedPreferences can only be read via a Future.
   static Locale? _resolveBootLocale() {
@@ -74,7 +74,7 @@ class AppLocaleController {
 
   /// Async boot step: restore the locale the user last chose in-app (persisted
   /// to SharedPreferences via LocaleService) so their selection survives a
-  /// restart. Web is a no-op — LocaleService.readSavedLocale() returns null
+  /// restart. Web is a no-op â LocaleService.readSavedLocale() returns null
   /// there and the iframe `?lang=`/postMessage bridge owns selection.
   ///
   /// Defensive by construction:
@@ -82,7 +82,7 @@ class AppLocaleController {
   ///   - Captures `current.value` BEFORE the await and only seeds if it is
   ///     STILL null afterwards. That single check guarantees we never clobber
   ///     (a) a non-null web `?lang=` boot value, nor (b) a locale the user (or
-  ///     the bridge) changed during the async read — both leave `current.value`
+  ///     the bridge) changed during the async read â both leave `current.value`
   ///     non-null, so the saved value is silently dropped in favour of the
   ///     newer, more-intentional choice.
   ///   - Fully try/caught: a missing platform channel / empty prefs / null
@@ -95,14 +95,14 @@ class AppLocaleController {
       final before = current.value;
       if (before != null) return; // ?lang= boot already set a locale.
       final Locale? saved = await LocaleService.instance.readSavedLocale();
-      if (saved == null) return; // No saved choice → keep device/system locale.
+      if (saved == null) return; // No saved choice â keep device/system locale.
       // Re-check after the await: only seed if nothing changed the value
       // mid-frame (user picker tap or bridge postMessage), so we never
       // overwrite a more recent, explicit selection.
       if (current.value == null) {
         current.value = saved;
       }
-    } catch (_) {/* swallow — never block boot on a prefs read */}
+    } catch (_) {/* swallow â never block boot on a prefs read */}
   }
 
   static Locale? _parseLocale(String code) {

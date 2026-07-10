@@ -1,142 +1,92 @@
 import 'package:flutter/material.dart';
-import 'package:macro_muse/models/meal_log.dart';
-import 'package:macro_muse/services/api_service.dart';
-import 'package:macro_muse/providers/auth_controller.dart';
-import 'package:provider/provider.dart';
-
-class MealProvider with ChangeNotifier {
-  final AuthController _auth;
-  final ApiService _api;
-
-  List<MealLog> _meals = [];
+import 'package:macro_muse/models/meal_entry.dart';
+import 'package:macro_muse/services/nv_auth_service.dart';
+import 'package:macro_muse/services/nv_data_service.dart';
+class MealProvider extends ChangeNotifier {
+  final NVDataService _dataService;
+  final NVAuthService _authService;
+  List<MealEntry> _todayMeals = [];
   bool _isLoading = false;
-  String? _errorMessage;
+  String? _error;
 
-  MealProvider(this._auth, this._api) {
-    _auth.addListener(_onAuthChange);
-    if (_auth.isSignedIn) {
-      fetchMeals();
-    }
-  }
-
-  void updateAuth(AuthController newAuth) {
-    // No need to remove/add listener if AuthController instance is stable
-    // and only its internal state changes.
-    // If AuthController instance itself changes, ProxyProvider will handle it.
-  }
-
-  void _onAuthChange() {
-    if (_auth.isSignedIn) {
-      fetchMeals();
-    } else {
-      _meals = [];
-      notifyListeners();
-    }
-  }
-
-  List<MealLog> get meals => _meals;
+  List<MealEntry> get todayMeals => _todayMeals;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
+  String? get error => _error;
 
-  Future<void> fetchMeals() async {
-    if (!_auth.isSignedIn) {
-      _meals = [];
-      notifyListeners();
-      return;
-    }
+  MealProvider(this._dataService, this._authService);
+
+  Future<void> fetchMealsForToday() async {
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     notifyListeners();
 
     try {
-      final fetchedMeals = await _api.dataService.list('meals');
-      _meals = fetchedMeals.map((json) => MealLog.fromJson(json)).toList();
-      _meals.sort((a, b) => b.timestamp.compareTo(a.timestamp)); // Sort by newest first
+      if (!_authService.isSignedIn || _authService.currentUser == null) {
+        throw Exception('User not signed in.');
+      }
+      final String ownerUid = _authService.currentUser!['id'] as String;
+      final String today = DateTime.now().toIso8601String().substring(0, 10);
+
+      // ARCHITECTURE: NVDataService does not support complex queries like 'where logged_date = today'
+      // We fetch all and filter client-side for now. Future work: add server-side filtering.
+      final List<Map<String, dynamic>> rawMeals = await _dataService.list('meal_logs');
+      _todayMeals = rawMeals
+          .map((json) => MealEntry.fromJson(json))
+          .where((meal) => meal.ownerUid == ownerUid && meal.loggedDate == today)
+          .toList();
+      _todayMeals.sort((a, b) => b.capturedAt.compareTo(a.capturedAt)); // Newest first
     } catch (e) {
-      _errorMessage = 'Failed to fetch meals: $e';
+      _error = e.toString();
+      debugPrint('Error fetching meals: $_error');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  Future<void> addMeal(MealLog meal) async {
-    if (!_auth.isSignedIn) {
-      _errorMessage = 'Not signed in to add meal.';
-      notifyListeners();
-      return;
-    }
+  Future<void> addMeal(Map<String, dynamic> mealData) async {
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     notifyListeners();
 
     try {
-      // The NVDataService.create method automatically adds owner_uid.
-      // We pass the meal data, and the service handles the rest.
-      final newMealData = await _api.dataService.create('meals', meal.toJson());
-      final newMeal = MealLog.fromJson(newMealData);
-      _meals.insert(0, newMeal); // Add to the beginning
+      if (!_authService.isSignedIn || _authService.currentUser == null) {
+        throw Exception('User not signed in.');
+      }
+      final String ownerUid = _authService.currentUser!['id'] as String;
+      final String profileId = ownerUid; // Assuming profileId is same as ownerUid
+      final String mealId = _nvGeneratedId();
+      final String loggedDate = DateTime.now().toIso8601String().substring(0, 10);
+
+      final Map<String, dynamic> newMealLog = {
+        'id': mealId,
+        'owner_uid': ownerUid,
+        'profile_id': profileId,
+        'logged_date': loggedDate,
+        'is_favorite': false,
+        ...mealData,
+      };
+
+      await _dataService.create('meal_logs', newMealLog, docId: mealId);
+      await fetchMealsForToday(); // Refresh the list
     } catch (e) {
-      _errorMessage = 'Failed to add meal: $e';
+      _error = e.toString();
+      debugPrint('Error adding meal: $_error');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  // New method for history screen
-  Map<DateTime, List<MealLog>> get mealsGroupedByDate {
-    if (_meals.isEmpty) return {};
-
-    final Map<DateTime, List<MealLog>> grouped = {};
-    for (var meal in _meals) {
-      final date = DateTime(meal.timestamp.year, meal.timestamp.month, meal.timestamp.day);
-      grouped.putIfAbsent(date, () => []).add(meal);
+  MealEntry? getMealById(String id) {
+    try {
+      return _todayMeals.firstWhere((meal) => meal.id == id);
+    } catch (e) {
+      return null;
     }
-
-    // Sort meals within each group by timestamp (newest first)
-    grouped.forEach((key, value) {
-      value.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-    });
-
-    // Sort the dates themselves (newest date first)
-    final sortedDates = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
-    return { for (var date in sortedDates) date : grouped[date]! };
   }
 
-  // New method for dashboard screen
-  Map<String, double> getDailyNutritionSummary(DateTime date) {
-    final startOfDay = DateTime(date.year, date.month, date.day);
-    final endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59);
-
-    final mealsForDay = _meals.where((meal) =>
-        meal.timestamp.isAfter(startOfDay.subtract(const Duration(milliseconds: 1))) && // Inclusive start
-        meal.timestamp.isBefore(endOfDay.add(const Duration(milliseconds: 1))) // Inclusive end
-    ).toList();
-
-    double totalCalories = 0;
-    double totalProtein = 0;
-    double totalCarbs = 0;
-    double totalFat = 0;
-
-    for (var meal in mealsForDay) {
-      totalCalories += meal.calories;
-      totalProtein += meal.protein;
-      totalCarbs += meal.carbs;
-      totalFat += meal.fat;
-    }
-
-    return {
-      'calories': totalCalories,
-      'protein': totalProtein,
-      'carbs': totalCarbs,
-      'fat': totalFat,
-    };
-  }
-
-  @override
-  void dispose() {
-    _auth.removeListener(_onAuthChange);
-    super.dispose();
-  }
+  // FUTURE_WORK: Implement update and delete meal functionality
 }
+
+String _nvGeneratedId() => '${DateTime.now().microsecondsSinceEpoch}-${identityHashCode(Object())}';

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-// kIsWeb guard: camera has no web support — wrap usage in if (!kIsWeb)
+// kIsWeb guard: camera has no web support â wrap usage in if (!kIsWeb)
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +12,7 @@ import 'package:macro_muse/models/meal_log.dart'; // Not directly used here, but
 import 'package:macro_muse/providers/meal_provider.dart'; // Not directly used here
 import 'package:macro_muse/services/api_service.dart'; // Not directly used here
 import 'package:macro_muse/widgets/shared/shimmer_effect.dart'; // Not used for this implementation
-// kIsWeb guard: permission_handler has no web support — wrap usage in if (!kIsWeb)
+// kIsWeb guard: permission_handler has no web support â wrap usage in if (!kIsWeb)
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
