@@ -24,13 +24,13 @@ class HomeEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              localizations.homeEmptyStateTitle, // l10n: "Your Plate is Empty"
+              localizations.homeEmptyStateTitle, // l10n: Your Plate is Empty
               style: textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             Text(
-              localizations.homeEmptyStateBody, // l10n: "Tap the camera button below to add your first meal and see the magic!"
+              localizations.homeEmptyStateBody, // l10n: Tap the camera button below to add your first meal and see the magic!
               style: textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurface.withOpacity(0.7),
               ),

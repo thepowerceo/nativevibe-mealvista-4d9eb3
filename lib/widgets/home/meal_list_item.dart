@@ -26,34 +26,23 @@ class MealListItem extends StatelessWidget {
           children: [
             Hero(
               tag: 'meal-image-${mealEntry.id}',
-              child: mealEntry.imageUrl.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: mealEntry.imageUrl,
-                      width: 100,
-                      height: 100,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        color: colorScheme.surfaceContainerHighest,
-                        child: const Center(child: CircularProgressIndicator()),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        color: colorScheme.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          color: colorScheme.onSurface.withOpacity(0.4),
-                        ),
-                      ),
-                    )
-                  : Container(
-                      width: 100,
-                      height: 100,
-                      color: colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.fastfood_outlined,
-                        color: colorScheme.onSurface.withOpacity(0.4),
-                        size: 48,
-                      ), // Placeholder for manual entry
-                    ),
+              child: CachedNetworkImage(
+                imageUrl: mealEntry.imageUrl,
+                width: 100,
+                height: 100,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => Container(
+                  color: colorScheme.surfaceContainerHighest,
+                  child: const Center(child: CircularProgressIndicator()),
+                ),
+                errorWidget: (context, url, error) => Container(
+                  color: colorScheme.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: colorScheme.onSurface.withOpacity(0.4),
+                  ),
+                ),
+              ),
             ),
             Expanded(
               child: Padding(
@@ -63,7 +52,8 @@ class MealListItem extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      mealEntry.mealName,
+                      mealEntry.primaryFoodName ??
+                          localizations.analysisUnknownFood, // l10n: Unknown Food
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -119,8 +109,7 @@ class MealListItem extends StatelessWidget {
         foregroundColor = colorScheme.onErrorContainer;
         icon = Icons.error_outline_rounded;
         break;
-      case 'completed':
-      default:
+      default: // 'complete'
         final calories = mealEntry.estimatedCalories?.toInt() ?? 0;
         text = localizations.mealItemCalories(calories); // l10n: {calories} kcal
         backgroundColor = colorScheme.primaryContainer;

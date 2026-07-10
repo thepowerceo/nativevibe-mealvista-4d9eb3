@@ -1,23 +1,19 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:macro_muse/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/models/meal_entry.dart';
 
 class DailySummaryCard extends StatefulWidget {
-  final double dailyGoal;
-  final double currentCalories;
+  final List<MealEntry> mealEntries;
 
-  const DailySummaryCard({
-    super.key,
-    required this.dailyGoal,
-    required this.currentCalories,
-  });
+  const DailySummaryCard({super.key, required this.mealEntries});
 
   @override
   State<DailySummaryCard> createState() => _DailySummaryCardState();
 }
 
-class _DailySummaryCardState extends State<DailySummaryCard> with SingleTickerProviderStateMixin {
+class _DailySummaryCardState extends State<DailySummaryCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _animation;
 
@@ -26,21 +22,20 @@ class _DailySummaryCardState extends State<DailySummaryCard> with SingleTickerPr
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 1000),
     );
-    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(
+    _animation = CurvedAnimation(
       parent: _animationController,
-      curve: Curves.easeOut,
-    ));
+      curve: Curves.easeInOut,
+    );
     _animationController.forward();
   }
 
   @override
   void didUpdateWidget(covariant DailySummaryCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.currentCalories != widget.currentCalories || oldWidget.dailyGoal != widget.dailyGoal) {
-      _animationController.reset();
-      _animationController.forward();
+    if (widget.mealEntries.length != oldWidget.mealEntries.length) {
+      _animationController.forward(from: 0.0);
     }
   }
 
@@ -54,37 +49,58 @@ class _DailySummaryCardState extends State<DailySummaryCard> with SingleTickerPr
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
 
-    final double remainingCalories = max(0.0, widget.dailyGoal - widget.currentCalories);
-    final double progress = min(1.0, widget.currentCalories / widget.dailyGoal);
+    // FUTURE_WORK: Replace mock goal with user-configurable setting.
+    const double goal = 2000;
+    final today = DateTime.now();
+    final totalCalories = widget.mealEntries
+        .where((entry) =>
+            entry.capturedAt.year == today.year &&
+            entry.capturedAt.month == today.month &&
+            entry.capturedAt.day == today.day)
+        .fold<double>(
+            0, (sum, item) => sum + (item.estimatedCalories?.toDouble() ?? 0));
+
+    final progress = min(totalCalories / goal, 1.0);
 
     return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: colorScheme.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
+      elevation: 4,
+      shadowColor: colorScheme.primary.withOpacity(0.2),
+      child: Container(
+        padding: const EdgeInsets.all(20.0),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: LinearGradient(
+            colors: [
+              colorScheme.primary.withOpacity(0.1),
+              colorScheme.surface,
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    localizations.homeDailyCaloriesTitle, // l10n: "Today's Calories"
+                    localizations.homeTodaysSummaryTitle, // l10n: Today's Summary
                     style: textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   Text(
-                    localizations.homeCaloriesRemaining(remainingCalories.toStringAsFixed(0)), // l10n: "{calories} kcal remaining"
-                    style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                    '${totalCalories.toInt()}',
+                    style: textTheme.displaySmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  const SizedBox(height: 4),
                   Text(
-                    '${widget.currentCalories.toStringAsFixed(0)} / ${widget.dailyGoal.toStringAsFixed(0)} kcal',
+                    localizations.homeCaloriesConsumed, // l10n: Consumed
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface.withOpacity(0.7),
                     ),
@@ -117,7 +133,8 @@ class _DailySummaryCardState extends State<DailySummaryCard> with SingleTickerPr
                           Text(
                             localizations.homeCaloriesGoal, // l10n: of Goal
                             style: textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurface.withOpacity(0.6)),
+                                color:
+                                    colorScheme.onSurface.withOpacity(0.6)),
                           ),
                         ],
                       ),

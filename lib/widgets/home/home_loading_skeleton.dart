@@ -10,18 +10,18 @@ class HomeLoadingSkeleton extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16.0),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildPlaceholder(height: 130, radius: 12),
-          const SizedBox(height: 32),
-          _buildPlaceholder(height: 24, width: 150, radius: 8),
-          const SizedBox(height: 16),
-          _buildPlaceholder(height: 100, radius: 12),
-          const SizedBox(height: 12),
-          _buildPlaceholder(height: 100, radius: 12),
-          const SizedBox(height: 12),
-          _buildPlaceholder(height: 100, radius: 12),
-        ]));
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildPlaceholder(height: 130, radius: 12),
+            const SizedBox(height: 32),
+            _buildPlaceholder(height: 24, width: 150, radius: 8),
+            const SizedBox(height: 16),
+            _buildPlaceholder(height: 100, radius: 12),
+            const SizedBox(height: 12),
+            _buildPlaceholder(height: 100, radius: 12),
+            const SizedBox(height: 12),
+            _buildPlaceholder(height: 100, radius: 12),
+          ]));
   }
 
   Widget _buildPlaceholder({

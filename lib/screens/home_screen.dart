@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:macro_muse/gen_l10n/app_localizations.dart';
 import 'package:macro_muse/providers/meal_provider.dart';
 import 'package:macro_muse/providers/profile_provider.dart';
+import 'package:macro_muse/widgets/home/add_meal_button.dart';
 import 'package:macro_muse/widgets/home/daily_summary_card.dart';
 import 'package:macro_muse/widgets/home/home_empty_state.dart';
 import 'package:macro_muse/widgets/home/home_loading_skeleton.dart';
-import 'package:macro_muse/widgets/home/meal_list_item.dart';
-import 'package:provider/provider.dart';
+import 'package:macro_muse/widgets/home/todays_meals_list.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,73 +21,89 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // ARCHITECTURE: Fetch meals and profile on init to ensure data is ready
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<MealProvider>().fetchMealsForToday();
+      // ARCHITECTURE: Fetch initial data for home screen
       context.read<ProfileProvider>().fetchUserProfile();
+      context.read<MealProvider>().fetchTodaysMeals();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final mealProvider = context.watch<MealProvider>();
     final profileProvider = context.watch<ProfileProvider>();
+    final mealProvider = context.watch<MealProvider>();
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(localizations.homeTab), // l10n: "Home"
+        title: Text(localizations.homeTitle), // l10n: "Today's Meals"
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () {
+              profileProvider.fetchUserProfile();
+              mealProvider.fetchTodaysMeals();
+            },
+            tooltip: localizations.refreshData, // l10n: "Refresh data"
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          await mealProvider.fetchMealsForToday();
           await profileProvider.fetchUserProfile();
+          await mealProvider.fetchTodaysMeals();
         },
         child: Builder(
           builder: (context) {
-            if (mealProvider.isLoading || profileProvider.isLoading) {
+            if (profileProvider.isLoading || mealProvider.isLoading) {
               return const HomeLoadingSkeleton();
             }
-            if (mealProvider.error != null) {
-              return Center(child: Text('Error: ${mealProvider.error}'));
+            if (profileProvider.errorMessage != null || mealProvider.errorMessage != null) {
+              return Center(
+                child: Text(
+                  profileProvider.errorMessage ?? mealProvider.errorMessage ?? localizations.errorGeneric, // l10n: "An unexpected error occurred."
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                ),
+              );
             }
-            if (profileProvider.error != null) {
-              return Center(child: Text('Error: ${profileProvider.error}'));
-            }
-
-            final meals = mealProvider.todayMeals;
-            final userProfile = profileProvider.userProfile;
-
-            if (meals.isEmpty) {
+            if (mealProvider.todaysMeals.isEmpty) {
               return const HomeEmptyState();
             }
-
-            return CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: DailySummaryCard(
-                      dailyGoal: userProfile?.dailyCalorieGoal ?? 2000,
-                      currentCalories: meals.fold<double>(0.0, (sum, meal) => sum + (meal.estimatedCalories ?? 0))))),
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                  sliver: SliverList.separated(
-                    itemCount: meals.length,
-                    itemBuilder: (context, index) {
-                      final meal = meals[index];
-                      return MealListItem(
-                        mealEntry: meal,
-                        onTap: () {
-                          // USER_DECISION: Navigate to analysis screen for meal details
-                          context.push('/analysis', extra: meal.id);
-                        });
-                    },
-                    separatorBuilder: (context, index) => const SizedBox(height: 12.0))),
-              ]);
-          })),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/capture'),
-        child: const Icon(Icons.camera_alt)));
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DailySummaryCard(
+                    userProfile: profileProvider.userProfile,
+                    dailyMeals: mealProvider.todaysMeals,
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    localizations.homeTodaysLog, // l10n: "Today's Log"
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 16),
+                  TodaysMealsList(
+                    meals: mealProvider.todaysMeals,
+                    isLoading: mealProvider.isLoading,
+                    error: mealProvider.errorMessage,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+      floatingActionButton: AddMealButton(
+        onTap: () => context.go('/capture'), // USER_DECISION: Navigate to photo capture screen
+      ),
+    );
   }
 }

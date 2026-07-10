@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:macro_muse/gen_l10n/app_localizations.dart';
 
 class AnalysisErrorView extends StatelessWidget {
-  final String errorMessage;
+  final String error;
   final VoidCallback onRetry;
 
   const AnalysisErrorView({
     super.key,
-    required this.errorMessage,
+    required this.error,
     required this.onRetry,
   });
 
@@ -20,33 +20,38 @@ class AnalysisErrorView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(32.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.error_outline,
-              size: 96,
+              size: 64,
               color: colorScheme.error,
             ),
             const SizedBox(height: 24),
             Text(
-              localizations.analysisErrorTitle, // l10n: "Analysis Failed"
+              localizations.analysisErrorTitle, // l10n: An Error Occurred
               style: textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
-              errorMessage,
-              style: textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurface.withOpacity(0.7),
-                  ),
+              error,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface.withOpacity(0.7),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
-            FilledButton(
+            FilledButton.icon(
               onPressed: onRetry,
-              child: Text(localizations.analysisRetryButton), // l10n: "Retry Analysis"
+              icon: const Icon(Icons.refresh),
+              label: Text(localizations.analysisRetryButton), // l10n: Try Again
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.error,
+                foregroundColor: colorScheme.onError,
+              ),
             ),
           ],
         ),
