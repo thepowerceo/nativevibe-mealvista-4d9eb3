@@ -1,13 +1,14 @@
 # Project Intent (Auto-Generated)
 
 ## Original Request
-Build a tiny calorie-tracking app scaffold with a photo capture screen and a placeholder for AI analysis of meal image.
+Build a minimal calorie tracking app with photo capture and cloud sync. Use NativeVibe managed cloud services and managed AI gateway only; do not use BYOK keys.
 
 ## Core Features
-- In-app camera for photo capture
-- Image preview screen
-- UI placeholder to display future AI analysis results (e.g., calorie estimate)
-- A simple daily log view to list meals
+- Photo-based meal logging
+- AI-powered food recognition and calorie estimation
+- Daily calorie tracking dashboard
+- User account and profile
+- Automatic cloud data synchronization across devices
 
 ## Target Users
-Health-conscious individuals,People trying to manage their weight
+Health-conscious individuals,People managing their diet for weight loss or fitness goals

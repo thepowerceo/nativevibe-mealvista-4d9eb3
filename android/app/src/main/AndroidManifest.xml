@@ -20,7 +20,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Deep Links (App Links) â verified via /.well-known/assetlinks.json -->
+            <!-- Deep Links (App Links) Ã¢ÂÂ verified via /.well-known/assetlinks.json -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

@@ -1,106 +1,109 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:macro_muse/models/user_profile.dart';
+import 'package:macro_muse/services/nv_data_service.dart';
 import 'package:macro_muse/providers/auth_controller.dart';
-import 'package:macro_muse/services/api_service.dart';
 
-/// Manages the user's profile data and daily calorie goal.
 class ProfileProvider extends ChangeNotifier {
-  AuthController _auth;
-  final ApiService _apiService;
+  final NVDataService _dataService;
+  final AuthController _authController;
 
   UserProfile? _userProfile;
   bool _isLoading = false;
-  String? _errorMessage;
-
-  /// Constructs a [ProfileProvider].
-  ProfileProvider(this._auth, this._apiService) {
-    _auth.addListener(_onAuthChange);
-    _onAuthChange(); // Initial load based on current auth state
-  }
-
-  /// Updates the [AuthController] instance. Used by [ChangeNotifierProxyProvider].
-  void updateAuth(AuthController newAuth) {
-    if (_auth != newAuth) {
-      _auth.removeListener(_onAuthChange);
-      _auth = newAuth;
-      _auth.addListener(_onAuthChange);
-      _onAuthChange();
-    }
-  }
-
-  /// Handles changes in authentication state to fetch or clear user profile.
-  Future<void> _onAuthChange() async {
-    if (_auth.isSignedIn && _auth.currentUser != null) {
-      await fetchUserProfile();
-    } else {
-      _userProfile = null;
-      notifyListeners();
-    }
-  }
+  String? _error;
 
   UserProfile? get userProfile => _userProfile;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
+  String? get error => _error;
 
-  /// Fetches the user's profile from the backend.
-  /// If no profile exists, a default one is created.
-  Future<void> fetchUserProfile() async {
-    if (_isLoading || !_auth.isSignedIn || _auth.currentUser == null) return;
-
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      final String userId = _auth.currentUser!['id'] as String;
-      UserProfile? fetchedProfile = await _apiService.fetchUserProfile(userId);
-
-      if (fetchedProfile == null) {
-        // USER_DECISION: Create a default profile if none exists.
-        // l10n: "New User"
-        final defaultProfile = UserProfile(
-          id: userId,
-          email: _auth.currentUser!['email'] as String? ?? 'unknown@example.com',
-          displayName: _auth.currentUser!['displayName'] as String? ?? 'New User',
-          dailyCalorieGoal: 2000,
-        );
-        _userProfile = await _apiService.createUserProfile(userId, defaultProfile.toJson());
-      } else {
-        _userProfile = fetchedProfile;
-      }
-    } catch (e) {
-      _errorMessage = 'Failed to load profile: $e'; // l10n: "Failed to load profile: "
-      debugPrint('Error fetching user profile: $e');
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  /// Updates the user's profile with the given data.
-  Future<void> updateUserProfile(Map<String, dynamic> data) async {
-    if (_isLoading || !_auth.isSignedIn || _auth.currentUser == null || _userProfile == null) return;
-
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      final String userId = _auth.currentUser!['id'] as String;
-      final updatedProfile = await _apiService.updateUserProfile(userId, data);
-      _userProfile = updatedProfile;
-    } catch (e) {
-      _errorMessage = 'Failed to update profile: $e'; // l10n: "Failed to update profile: "
-      debugPrint('Error updating user profile: $e');
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+  ProfileProvider(this._dataService, this._authController) {
+    _authController.addListener(_onAuthChange);
+    _initializeProfile();
   }
 
   @override
   void dispose() {
-    _auth.removeListener(_onAuthChange);
+    _authController.removeListener(_onAuthChange);
     super.dispose();
+  }
+
+  void _onAuthChange() {
+    _userProfile = null;
+    _error = null;
+    notifyListeners();
+    _initializeProfile();
+  }
+
+  Future<void> _initializeProfile() async {
+    if (!_authController.isSignedIn || _authController.currentUser == null) {
+      _userProfile = null;
+      _error = null;
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final String userId = _authController.currentUser!['id'] as String;
+      final Map<String, dynamic>? profileData = await _dataService.read('user_profiles', userId);
+
+      if (profileData == null) {
+        // Create a default profile if none exists
+        _userProfile = _createDefaultProfile(userId, _authController.currentUser!['email'] as String?);
+        await _dataService.create('user_profiles', _userProfile!.toJson(), docId: userId);
+      } else {
+        _userProfile = UserProfile.fromJson(profileData);
+      }
+    } catch (e) {
+      _error = e.toString();
+      debugPrint('Error initializing profile: $_error');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  UserProfile _createDefaultProfile(String userId, String? email) {
+    final now = DateTime.now();
+    return UserProfile(
+      id: userId,
+      ownerUid: userId,
+      email: email,
+      displayName: _authController.currentUser!['displayName'] as String? ?? 'MealMirror User',
+      dailyCalorieGoal: 2000,
+      proteinGoalG: 120,
+      carbGoalG: 220,
+      fatGoalG: 65,
+      preferredUnits: 'metric',
+      activityLevel: 'moderate',
+      onboardingCompleted: false,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
+  Future<void> updateProfile(UserProfile updatedProfile) async {
+    if (!_authController.isSignedIn || _authController.currentUser == null) {
+      _error = 'User not signed in.';
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _dataService.update('user_profiles', updatedProfile.id, updatedProfile.toJson());
+      _userProfile = updatedProfile;
+    } catch (e) {
+      _error = e.toString();
+      debugPrint('Error updating profile: $_error');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

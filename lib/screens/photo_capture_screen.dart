@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-// kIsWeb guard: camera has no web support — wrap usage in if (!kIsWeb)
+// kIsWeb guard: camera has no web support â wrap usage in if (!kIsWeb)
 import 'package:camera/camera.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart'; // For kIsWeb
-// kIsWeb guard: permission_handler has no web support — wrap usage in if (!kIsWeb)
+// kIsWeb guard: permission_handler has no web support â wrap usage in if (!kIsWeb)
 import 'package:permission_handler/permission_handler.dart';
 import 'package:macro_muse/gen_l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';

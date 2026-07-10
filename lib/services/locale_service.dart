@@ -13,7 +13,7 @@ class LocaleService {
   static const _kKey = 'nv_user_locale';
 
   /// Read the user-chosen locale set in a previous session (native only).
-  /// Web returns null â the iframe bridge owns boot-time selection.
+  /// Web returns null — the iframe bridge owns boot-time selection.
   Future<Locale?> readSavedLocale() async {
     if (kIsWeb) return null;
     try {
@@ -51,7 +51,7 @@ class LocaleService {
         return _ps.join('-');
       })();
       await prefs.setString(_kKey, code);
-    } catch (_) {/* swallow â non-fatal */}
+    } catch (_) {/* swallow — non-fatal */}
   }
 
   /// Clear any previously-saved user locale so the next launch falls back to
@@ -61,7 +61,7 @@ class LocaleService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_kKey);
-    } catch (_) {/* swallow â non-fatal */}
+    } catch (_) {/* swallow — non-fatal */}
   }
 }
 

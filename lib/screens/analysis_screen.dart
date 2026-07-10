@@ -1,143 +1,231 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:macro_muse/gen_l10n/app_localizations.dart';
-import 'package:macro_muse/models/meal_entry.dart';
-import 'package:macro_muse/providers/meal_provider.dart';
-import 'package:macro_muse/widgets/analysis/analysis_detail_card.dart';
-import 'package:macro_muse/widgets/analysis/analysis_error_view.dart';
-import 'package:macro_muse/widgets/analysis/analysis_loading_skeleton.dart';
-import 'package:macro_muse/widgets/analysis/calorie_display_card.dart';
 import 'package:provider/provider.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/models/meal_log.dart';
+import 'package:macro_muse/providers/meal_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:macro_muse/models/meal.dart';
 
 class AnalysisScreen extends StatelessWidget {
-  const AnalysisScreen({super.key});
+  final MealLog mealLog;
+
+  const AnalysisScreen({super.key, required this.mealLog});
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(localizations.analysisScreenTitle), // l10n: Analysis
+        title: Text(localizations.analysisScreenTitle), // l10n: Meal Analysis
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/'))),
-      body: Consumer<MealProvider>(
-        builder: (context, provider, child) {
-          // ARCHITECTURE: Use AnimatedSwitcher for smooth transitions between states.
-          return AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: _buildBody(context, provider, localizations, textTheme, colorScheme));
-        }));
+          icon: const Icon(Icons.close),
+          onPressed: () => context.go('/'), // Go back to home
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Hero(
+              tag: 'meal-image-${mealLog.id}',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12.0),
+                child: CachedNetworkImage(
+                  imageUrl: mealLog.photoUrl,
+                  height: 250,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  placeholder: (context, url) => Container(
+                    color: colorScheme.surfaceContainerHighest,
+                    child: const Center(child: CircularProgressIndicator()),
+                  ),
+                  errorWidget: (context, url, error) => Container(
+                    color: colorScheme.surfaceContainerHighest,
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: colorScheme.onSurface.withOpacity(0.4),
+                      size: 64,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              mealLog.mealName,
+              style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${localizations.analysisMealType(mealLog.mealType.name)} - ${localizations.analysisCapturedAt(mealLog.capturedAt.toLocal().hour, mealLog.capturedAt.toLocal().minute)}',
+              style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface.withOpacity(0.7)),
+            ),
+            const SizedBox(height: 24),
+            _buildCalorieSummary(context, localizations, mealLog),
+            const SizedBox(height: 24),
+            if (mealLog.aiSummary != null && mealLog.aiSummary!.isNotEmpty)
+              _buildSection(
+                context,
+                localizations.analysisSummaryTitle, // l10n: AI Summary
+                Text(mealLog.aiSummary!, style: textTheme.bodyLarge),
+              ),
+            if (mealLog.aiSummary != null && mealLog.aiSummary!.isNotEmpty) const SizedBox(height: 24),
+            if (mealLog.identifiedItems.isNotEmpty)
+              _buildSection(
+                context,
+                localizations.analysisIdentifiedItemsTitle, // l10n: Identified Items
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: mealLog.identifiedItems
+                      .map((item) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4.0),
+                            child: Text(
+                              '- ${item.name} (${item.estimatedCalories.toInt()} ${localizations.caloriesLabel})',
+                              style: textTheme.bodyLarge,
+                            ),
+                          ))
+                      .toList(),
+                ),
+              ),
+            if (mealLog.identifiedItems.isNotEmpty) const SizedBox(height: 24),
+            if (mealLog.userNotes != null && mealLog.userNotes!.isNotEmpty)
+              _buildSection(
+                context,
+                localizations.analysisUserNotesTitle, // l10n: Your Notes
+                Text(mealLog.userNotes!, style: textTheme.bodyLarge),
+              ),
+            const SizedBox(height: 32),
+            Center(
+              child: FilledButton(
+                onPressed: () {
+                  // FUTURE_WORK: Implement edit meal functionality
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(localizations.analysisEditMealHint)), // l10n: Edit meal functionality coming soon!
+                  );
+                },
+                child: Text(localizations.analysisEditMealButton), // l10n: Edit Meal
+              ),
+            ),
+            const SizedBox(height: 16),
+            Center(
+              child: TextButton(
+                onPressed: () async {
+                  final bool? confirmDelete = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(localizations.analysisConfirmDeleteTitle), // l10n: Delete Meal?
+                      content: Text(localizations.analysisConfirmDeleteBody), // l10n: Are you sure you want to delete this meal log?
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(false),
+                          child: Text(localizations.cancelButton), // l10n: Cancel
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.of(ctx).pop(true),
+                          style: FilledButton.styleFrom(backgroundColor: colorScheme.error),
+                          child: Text(localizations.deleteButton), // l10n: Delete
+                        ),
+                      ],
+                    ),
+                  );
+
+                  if (confirmDelete == true) {
+                    if (context.mounted) {
+                      await context.read<MealProvider>().deleteMealLog(mealLog.id);
+                      if (context.mounted) {
+                        context.go('/'); // Go back to home after deletion
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(localizations.analysisMealDeleted)), // l10n: Meal deleted successfully!
+                        );
+                      }
+                    }
+                  }
+                },
+                style: TextButton.styleFrom(foregroundColor: colorScheme.error),
+                child: Text(localizations.analysisDeleteMealButton), // l10n: Delete Meal
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Widget _buildBody(
-    BuildContext context,
-    MealProvider provider,
-    AppLocalizations localizations,
-    TextTheme textTheme,
-    ColorScheme colorScheme) {
-    final mealEntry = provider.activeMealEntry;
-
-    if (provider.isLoading && mealEntry == null) {
-      return const AnalysisLoadingSkeleton();
-    }
-
-    if (provider.error != null) {
-      return AnalysisErrorView(
-        error: provider.error!,
-        onRetry: () {
-          // FUTURE_WORK: Implement a retry mechanism in the provider.
-        });
-    }
-
-    if (mealEntry == null) {
-      return Center(
-        child: Text(localizations.analysisNoData), // l10n: No meal data available.
-      );
-    }
-
-    if (mealEntry.analysisStatus == 'pending' || mealEntry.analysisStatus == 'analyzing') {
-      return AnalysisLoadingSkeleton(mealEntry: mealEntry);
-    }
-
-    if (mealEntry.analysisStatus == 'failed') {
-      return AnalysisErrorView(
-        error: localizations.analysisFailedError, // l10n: The AI analysis failed. Please try again.
-        onRetry: () {
-          // FUTURE_WORK: Implement a retry mechanism in the provider.
-        });
-    }
-
-    // Success state
-    return _buildSuccessView(context, mealEntry, localizations, textTheme, colorScheme);
+  Widget _buildSection(BuildContext context, String title, Widget content) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        content,
+      ],
+    );
   }
 
-  Widget _buildSuccessView(
-    BuildContext context,
-    MealEntry mealEntry,
-    AppLocalizations localizations,
-    TextTheme textTheme,
-    ColorScheme colorScheme) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Hero(
-            tag: 'meal-image-${mealEntry.id}',
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16.0),
-              child: CachedNetworkImage(imageUrl: 
-                mealEntry.imageUrl,
-                height: 250,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => Container(
-                  height: 250,
-                  color: colorScheme.surfaceContainerHighest,
-                  child: const Center(child: CircularProgressIndicator())),
-                errorWidget: (context, url, error) => Container(
-                  height: 250,
-                  color: colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    Icons.broken_image,
-                    size: 48,
-                    color: colorScheme.onSurface.withOpacity(0.5)))))),
-          const SizedBox(height: 24),
-          Text(
-            mealEntry.primaryFoodName ?? localizations.analysisUnknownFood, // l10n: Unknown Food
-            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          CalorieDisplayCard(calories: mealEntry.estimatedCalories?.toInt() ?? 0),
-          const SizedBox(height: 24),
-          if (mealEntry.aiSummary != null)
-            AnalysisDetailCard(
-              title: localizations.analysisAiSummaryTitle, // l10n: AI Summary
-              content: mealEntry.aiSummary!),
-          const SizedBox(height: 32),
-          FilledButton.icon(
-            icon: const Icon(Icons.check_circle_outline),
-            label: Text(localizations.analysisLogMealButton), // l10n: Log This Meal
-            onPressed: () {
-              // USER_DECISION: Navigating home after logging implies success.
-              context.go('/');
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(localizations.analysisMealLoggedSuccess)), // l10n: Meal successfully logged!
-              );
-            },
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16))),
-          const SizedBox(height: 12),
-          TextButton(
-            child: Text(localizations.analysisDiscardButton), // l10n: Discard & Retake
-            onPressed: () {
-              // FUTURE_WORK: Implement deletion logic in MealProvider.
-              context.go('/capture');
-            }),
-        ]));
+  Widget _buildCalorieSummary(BuildContext context, AppLocalizations localizations, MealLog meal) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      color: colorScheme.primaryContainer,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              localizations.analysisTotalCalories, // l10n: Total Calories
+              style: textTheme.titleMedium?.copyWith(color: colorScheme.onPrimaryContainer),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${meal.estimatedCalories.toInt()} ${localizations.caloriesLabel}', // l10n: {calories} kcal
+              style: textTheme.displaySmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildMacroItem(context, localizations.proteinShort, meal.estimatedProteinG.toInt(), colorScheme.onPrimaryContainer),
+                _buildMacroItem(context, localizations.carbsShort, meal.estimatedCarbsG.toInt(), colorScheme.onPrimaryContainer),
+                _buildMacroItem(context, localizations.fatShort, meal.estimatedFatG.toInt(), colorScheme.onPrimaryContainer),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMacroItem(BuildContext context, String label, int value, Color color) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        Text(
+          label,
+          style: textTheme.labelLarge?.copyWith(color: color.withOpacity(0.8)),
+        ),
+        Text(
+          '${value}g',
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: color),
+        ),
+      ],
+    );
   }
 }

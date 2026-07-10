@@ -1,30 +1,21 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:macro_muse/config/nv_config.dart';
-import 'package:macro_muse/services/auth_service.dart';
 
-/// NativeVibe managed authentication service implementation.
-///
-/// This service handles user sign-up, sign-in, anonymous sign-in, and sign-out
-/// by interacting with the NativeVibe Edge Functions.
-class NVAuthService implements AuthService {
+class NVAuthService {
   String? _token;
   Map<String, dynamic>? _currentUser;
 
-  @override
   bool get isSignedIn => _token != null;
-  @override
   Map<String, dynamic>? get currentUser => _currentUser;
-  @override
   String? get token => _token;
 
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        'X-NV-Project': NVConfig.projectId,
-        if (_token != null) 'X-NV-Token': _token!,
-      };
+    'Content-Type': 'application/json',
+    'X-NV-Project': NVConfig.projectId,
+    if (_token != null) 'X-NV-Token': _token!,
+  };
 
-  @override
   Future<Map<String, dynamic>> signUp(String email, String password, {String? displayName}) async {
     final res = await http.post(
       Uri.parse('${NVConfig.baseUrl}/nv-auth/sign-up'),
@@ -38,7 +29,6 @@ class NVAuthService implements AuthService {
     return body;
   }
 
-  @override
   Future<Map<String, dynamic>> signIn(String email, String password) async {
     final res = await http.post(
       Uri.parse('${NVConfig.baseUrl}/nv-auth/sign-in'),
@@ -52,7 +42,6 @@ class NVAuthService implements AuthService {
     return body;
   }
 
-  @override
   Future<Map<String, dynamic>> signInAnonymously() async {
     final res = await http.post(
       Uri.parse('${NVConfig.baseUrl}/nv-auth/anonymous'),
@@ -65,7 +54,6 @@ class NVAuthService implements AuthService {
     return body;
   }
 
-  @override
   Future<void> signOut() async {
     await http.post(Uri.parse('${NVConfig.baseUrl}/nv-auth/sign-out'), headers: _headers);
     _token = null;

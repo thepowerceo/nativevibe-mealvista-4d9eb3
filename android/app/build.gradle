@@ -9,7 +9,7 @@ plugins {
 // hetzner-builder/src/utils/androidSigning.ts) ONLY when
 // ENABLE_MANAGED_ANDROID_SIGNING=true. When absent (flag off, debug builds,
 // local dev), the release build falls back to signingConfigs.debug so the
-// build still succeeds â Play just won't accept the artifact.
+// build still succeeds Ã¢ÂÂ Play just won't accept the artifact.
 def keystorePropertiesFile = rootProject.file("key.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {

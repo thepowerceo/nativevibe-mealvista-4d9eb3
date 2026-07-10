@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:macro_muse/models/meal_log.dart';
 import 'package:macro_muse/widgets/home/meal_log_card.dart';
 import 'package:macro_muse/widgets/shared/shimmer_effect.dart';
@@ -36,7 +37,11 @@ class TodaysMealsList extends StatelessWidget {
       shrinkWrap: true,
       itemCount: meals.length,
       itemBuilder: (BuildContext context, int index) {
-        return MealLogCard(meal: meals[index]);
+        final meal = meals[index];
+        return MealLogCard(
+          meal: meal,
+          onTap: () => context.push('/analysis/${meal.id}', extra: meal), // USER_DECISION: Navigate to analysis screen on tap
+        );
       },
       separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 12));
   }
