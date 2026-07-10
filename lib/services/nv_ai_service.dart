@@ -1,0 +1,115 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:meal_vista/config/nv_config.dart';
+import 'package:meal_vista/services/auth_service.dart';
+import 'package:meal_vista/services/ai_service.dart';
+
+/// Exception thrown when NativeVibe AI quota is exceeded.
+class NVAiQuotaExceeded implements Exception {
+  final int remaining;
+  NVAiQuotaExceeded(this.remaining);
+  @override
+  String toString() => 'NVAiQuotaExceeded(remaining=$remaining)';
+}
+
+/// NativeVibe managed AI service implementation.
+///
+/// This service provides chat, completion, and image tagging functionalities
+/// by interacting with the NativeVibe Edge Functions AI gateway.
+class NVAiService implements AiService {
+  final AuthService _auth;
+  NVAiService(this._auth);
+
+  Map<String, String> get _headers => {
+        'Content-Type': 'application/json',
+        'X-NV-Project': NVConfig.projectId,
+        if (_auth.token != null) 'X-NV-Token': _auth.token!,
+      };
+
+  @override
+  Future<Map<String, dynamic>> chat(List<Map<String, String>> messages,
+      {double temperature = 0.7, int maxTokens = 1024}) async {
+    final res = await http.post(
+      Uri.parse('${NVConfig.baseUrl}/managed-ai-gateway/v1/ai/chat'),
+      headers: _headers,
+      body: jsonEncode({
+        'messages': messages,
+        'temperature': temperature,
+        'max_tokens': maxTokens,
+      }),
+    );
+    final body = jsonDecode(res.body) as Map<String, dynamic>;
+    if (body['success'] != true) {
+      if (body['error'] == 'quota_exceeded') {
+        throw NVAiQuotaExceeded(
+          (body['credits']?['remaining'] as num?)?.toInt() ?? 0,
+        );
+      }
+      throw Exception(body['error'] ?? 'AI request failed');
+    }
+    return body['data'] as Map<String, dynamic>;
+  }
+
+  @override
+  Future<String> complete(String prompt, {double temperature = 0.7, int maxTokens = 1024}) async {
+    final data = await chat(
+      [{'role': 'user', 'content': prompt}],
+      temperature: temperature,
+      maxTokens: maxTokens,
+    );
+    return (data['choices']?[0]?['message']?['content'] as String?) ?? '';
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> tagImage(String imageUrl, {double confidenceThreshold = 30}) async {
+    final res = await http.post(
+      Uri.parse('${NVConfig.baseUrl}/managed-ai-gateway/v1/ai/tag-image'),
+      headers: _headers,
+      body: jsonEncode({
+        'image_url': imageUrl,
+        'confidence_threshold': confidenceThreshold,
+      }),
+    );
+    final body = jsonDecode(res.body) as Map<String, dynamic>;
+    if (body['success'] != true) {
+      if (body['error'] == 'quota_exceeded') {
+        throw NVAiQuotaExceeded(
+          (body['credits']?['remaining'] as num?)?.toInt() ?? 0,
+        );
+      }
+      throw Exception(body['error'] ?? 'Tag-image failed');
+    }
+    return List<Map<String, dynamic>>.from(body['data']?['tags'] ?? []);
+  }
+
+  @override
+  Future<Map<String, dynamic>> chatVision(String prompt, String imageUrl, {double temperature = 0.2, int maxTokens = 1024}) async {
+    final res = await http.post(
+      Uri.parse('${NVConfig.baseUrl}/managed-ai-gateway/v1/ai/chat'),
+      headers: _headers,
+      body: jsonEncode({
+        'messages': [
+          {
+            'role': 'user',
+            'content': [
+              {'type': 'text', 'text': prompt},
+              {'type': 'image_url', 'image_url': {'url': imageUrl}},
+            ],
+          },
+        ],
+        'temperature': temperature,
+        'max_tokens': maxTokens,
+      }),
+    );
+    final body = jsonDecode(res.body) as Map<String, dynamic>;
+    if (body['success'] != true) {
+      if (body['error'] == 'quota_exceeded') {
+        throw NVAiQuotaExceeded(
+          (body['credits']?['remaining'] as num?)?.toInt() ?? 0,
+        );
+      }
+      throw Exception(body['error'] ?? 'Vision request failed');
+    }
+    return body['data'] as Map<String, dynamic>;
+  }
+}
