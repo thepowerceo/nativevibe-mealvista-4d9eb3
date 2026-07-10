@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:meal_vista/services/storage_service.dart';
+import 'package:meal_mirror/services/storage_service.dart';
 
 // ARCHITECTURE: Placeholder BYOK storage service.
 // TRADEOFF: This is a dummy implementation as no specific BYOK storage provider was specified.

@@ -1,4 +1,3 @@
-import 'package:meal_vista/src/nv_locale_bridge_web.dart';
 // nv:locale-bridge-stub-v4.1
 // Stub bridge used on iOS, Android, macOS, Windows, Linux, and Dart VM
 // tests. Every entry point is a no-op so the controller in main.dart can

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:meal_vista/services/auth_service.dart'; // Use the interface
+import 'package:meal_mirror/services/auth_service.dart'; // Use the interface
 
 // ARCHITECTURE: Reactive wrapper for authentication service.
 class AuthController extends ChangeNotifier {

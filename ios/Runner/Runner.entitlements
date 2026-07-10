@@ -4,8 +4,8 @@
 <dict>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:meal-vista.nativevibe.app</string>
-		<string>webcredentials:meal-vista.nativevibe.app</string>
+		<string>applinks:macro-muse-4d9e.nativevibe.app</string>
+		<string>webcredentials:macro-muse-4d9e.nativevibe.app</string>
 	</array>
 </dict>
 </plist>

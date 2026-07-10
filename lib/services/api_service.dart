@@ -1,9 +1,9 @@
-import 'package:meal_vista/models/meal_log.dart';
-import 'package:meal_vista/models/user_profile.dart';
-import 'package:meal_vista/services/ai_service.dart';
-import 'package:meal_vista/services/auth_service.dart';
-import 'package:meal_vista/services/data_service.dart';
-import 'package:meal_vista/services/storage_service.dart';
+import 'package:meal_mirror/models/meal_log.dart';
+import 'package:meal_mirror/models/user_profile.dart';
+import 'package:meal_mirror/services/ai_service.dart';
+import 'package:meal_mirror/services/auth_service.dart';
+import 'package:meal_mirror/services/data_service.dart';
+import 'package:meal_mirror/services/storage_service.dart';
 
 /// A service that provides a unified API for interacting with various backend services.
 ///

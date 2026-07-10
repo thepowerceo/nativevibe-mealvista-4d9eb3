@@ -1,5 +1,5 @@
-import 'package:meal_vista/services/api_service.dart'; // For AiService abstract class
-import 'package:meal_vista/services/nv_ai_service.dart'; // Original NVAiService
+import 'package:meal_mirror/services/api_service.dart'; // For AiService abstract class
+import 'package:meal_mirror/services/nv_ai_service.dart'; // Original NVAiService
 
 // ARCHITECTURE: Wrapper for NativeVibe's managed AI service
 // to conform to the abstract AiService interface.

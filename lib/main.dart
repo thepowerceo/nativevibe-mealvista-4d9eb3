@@ -1,50 +1,30 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'services/locale_service.dart';
+import 'src/nv_locale_bridge.dart';
 import 'package:flutter/widgets.dart' show ValueListenableBuilder, ValueNotifier, Locale;
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:meal_vista/gen_l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart'; // New import for GoRouter
 import 'package:provider/provider.dart';
-import 'package:meal_vista/theme/app_theme.dart';
-import 'package:meal_vista/providers/auth_controller.dart';
-
-// Import all service interfaces
-import 'package:meal_vista/services/auth_service.dart';
-import 'package:meal_vista/services/ai_service.dart';
-import 'package:meal_vista/services/data_service.dart';
-import 'package:meal_vista/services/storage_service.dart';
-
-// Import NativeVibe managed implementations
-import 'package:meal_vista/services/nv_auth_service.dart';
-import 'package:meal_vista/services/nv_ai_service.dart';
-import 'package:meal_vista/services/nv_data_service.dart';
-import 'package:meal_vista/services/nv_storage_service.dart';
-
-// Import BYOK implementations
-import 'package:meal_vista/services/byok_auth_service.dart';
-import 'package:meal_vista/services/byok_ai_service.dart';
-import 'package:meal_vista/services/byok_data_service.dart';
-import 'package:meal_vista/services/byok_storage_service.dart';
-
-// Import secure storage
-import 'package:meal_vista/services/storage/secure_storage_service.dart';
-
-import 'package:meal_vista/services/api_service.dart';
-import 'package:meal_vista/providers/profile_provider.dart';
-import 'package:meal_vista/providers/meal_provider.dart';
-import 'package:provider/provider.dart' as nv_provider; // Renamed to avoid conflict with `Provider` class
-import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart'; // Not used, but was in original.
-
-import 'package:meal_vista/services/locale_service.dart';
-import 'package:meal_vista/src/nv_locale_bridge.dart';
-
-import 'package:meal_vista/screens/home_screen.dart';
-import 'package:meal_vista/screens/camera_screen.dart';
-import 'package:meal_vista/screens/manual_meal_entry_screen.dart'; // Added manual meal entry screen
+import 'package:meal_mirror/config/routes.dart'; // New import for appRouter
+import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:meal_mirror/providers/auth_controller.dart';
+import 'package:meal_mirror/providers/meal_provider.dart'; // New import
+import 'package:meal_mirror/providers/profile_provider.dart'; // New import
+import 'package:meal_mirror/services/nv_auth_service.dart';
+import 'package:meal_mirror/services/nv_ai_service.dart';
+import 'package:meal_mirror/services/nv_storage_service.dart';
+import 'package:provider/provider.dart' as nv_provider;
+import 'package:meal_mirror/services/nv_data_service.dart'; // New import
+import 'package:meal_mirror/theme/app_theme.dart'; // New import
+import 'package:flutter_localizations/flutter_localizations.dart'; // New import
 // kIsWeb guard: camera has no web support — wrap usage in if (!kIsWeb)
-import 'package:camera/camera.dart'; // Add this import
+import 'package:camera/camera.dart'; // New import for camera initialization
+// New import for UUID generation
 
-/// The entry point of the CalorieCam application.
+// ARCHITECTURE: Global variable for Uuid generation.
+
+// ARCHITECTURE: List of available cameras for the device.
+List<CameraDescription> cameras = [];
+
 // nv:locale-bridge-v4
 /// NativeVibe preview-only locale controller. Web builds read `?lang=` at
 /// boot and respond to `nv-set-locale` postMessages from the parent
@@ -59,8 +39,6 @@ class AppLocaleController {
   /// (production behavior). Wire this into MaterialApp(locale: ...).
   final ValueNotifier<Locale?> current = ValueNotifier<Locale?>(_resolveBootLocale());
 
-  bool _restoreAttempted = false;
-
   /// Cold-boot (SYNCHRONOUS): read `?lang=` via the bridge facade. Stub
   /// returns null on native, so this is a no-op there and `current` boots to
   /// null → device/system locale. The persisted native choice is restored
@@ -71,6 +49,8 @@ class AppLocaleController {
     if (code == null || code.isEmpty) return null;
     return _parseLocale(code);
   }
+
+  bool _restoreAttempted = false;
 
   /// Async boot step: restore the locale the user last chose in-app (persisted
   /// to SharedPreferences via LocaleService) so their selection survives a
@@ -202,7 +182,8 @@ class AppLocaleController {
     NvBridge.publishProbe(
       current: _localeToCode(current.value),
       supported: _knownLocales,
-      ready: true);
+      ready: true,
+    );
   }
 
   List<String> _knownLocales = const <String>[];
@@ -213,170 +194,44 @@ class AppLocaleController {
   }
 }
 
-// ARCHITECTURE: KeyManager to reactively provide API key presence.
-class KeyManager extends ChangeNotifier {
-  final SecureStorageService _secureStorageService;
-  KeyManager(this._secureStorageService) {
-    _secureStorageService.addListener(notifyListeners);
-  }
 
-  String? get openAiKey => _secureStorageService.openAiKey;
-  String? get byokAuthKey => _secureStorageService.byokAuthKey;
-  String? get byokDataKey => _secureStorageService.byokDataKey;
-  String? get byokStorageKey => _secureStorageService.byokStorageKey;
-
-  @override
-  void dispose() {
-    _secureStorageService.removeListener(notifyListeners);
-    super.dispose();
-  }
-}
-
-// ARCHITECTURE: GoRouter configuration for app navigation.
-final GoRouter appRouter = GoRouter(
-  routes: <RouteBase>[
-    GoRoute(
-      path: '/',
-      builder: (BuildContext context, GoRouterState state) {
-        return const HomeScreen();
-      }),
-    GoRoute(
-      path: '/camera',
-      builder: (BuildContext context, GoRouterState state) {
-        return const CameraScreen();
-      }),
-    // ARCHITECTURE: Route for manual meal entry.
-    GoRoute(
-      path: '/manual_meal_entry',
-      builder: (BuildContext context, GoRouterState state) {
-        return const ManualMealEntryScreen(); // Assuming this screen exists
-      }),
-  ]);
-
-// ARCHITECTURE: Global variable to store available cameras.
-// This is initialized once in main or a dedicated camera service.
-List<CameraDescription> cameras = []; // Declare it here
-
-void main() async { // Make main async
-  WidgetsFlutterBinding.ensureInitialized(); // Required for camera initialization
-
-  // Initialize cameras globally
-  try {
-    cameras = await availableCameras();
-  } on CameraException catch (e) {
-    debugPrint('Error initializing cameras: ${e.description}');
-    // Handle error, e.g., show a dialog or fallback
-  }
-
+Future<void> main() async {
   AppLocaleController.instance.installPreviewBridge();
   AppLocaleController.instance.publishSupportedLocales(AppLocalizations.supportedLocales);
   AppLocaleController.instance.restorePersistedLocale();
+  WidgetsFlutterBinding.ensureInitialized();
 
-  // ARCHITECTURE: Initialize NativeVibe authentication service once.
-  final NVAuthService nvAuth = NVAuthService();
-  // ARCHITECTURE: Initialize SecureStorageService once.
-  final SecureStorageService secureStorageService = SecureStorageService();
+  // USER_DECISION: Initialize camera for native platforms.
+  if (!kIsWeb) {
+    try {
+      cameras = await availableCameras();
+    } on CameraException catch (e) {
+      debugPrint('Error initializing cameras: ${e.description}');
+    }
+  }
 
-  // ARCHITECTURE: MultiProvider for dependency injection of services and controllers.
+  final nvAuth = NVAuthService();
+  final nvData = NVDataService(nvAuth); // Instantiate NVDataService
+
   runApp(
     MultiProvider(
       providers: [
-        // Provide SecureStorageService
-        ChangeNotifierProvider<SecureStorageService>(create: (_) => secureStorageService),
-        // Provide KeyManager which listens to SecureStorageService
-        ChangeNotifierProvider<KeyManager>(create: (context) => KeyManager(context.read<SecureStorageService>())),
-
-        // Provide concrete NV service instances (these are always available)
-        nv_provider.Provider<NVAuthService>(create: (_) => nvAuth),
+        ChangeNotifierProvider<AuthController>(create: (_) => AuthController(nvAuth)),
         nv_provider.Provider<NVAiService>(create: (_) => NVAiService(nvAuth)),
-        nv_provider.Provider<NVDataService>(create: (_) => NVDataService(nvAuth)),
         nv_provider.Provider<NVStorageService>(create: (_) => NVStorageService(nvAuth)),
-
-        // Provide concrete BYOK service instances (these are always available, but only used if keys are present)
-        // TRADEOFF: BYOKAuthService is a dummy for now as no specific BYOK auth provider is specified.
-        nv_provider.Provider<BYOKAuthService>(create: (_) => BYOKAuthService()),
-        nv_provider.Provider<BYOKAiService>(create: (context) => BYOKAiService(context.read<KeyManager>().openAiKey ?? '')),
-        nv_provider.Provider<BYOKDataService>(create: (context) => BYOKDataService(context.read<KeyManager>().byokDataKey)),
-        nv_provider.Provider<BYOKStorageService>(create: (context) => BYOKStorageService(context.read<KeyManager>().byokStorageKey)),
-
-        // ARCHITECTURE: Resolve which AuthService implementation to use based on BYOK keys.
-        ProxyProvider2<KeyManager, NVAuthService, AuthService>(
-          update: (_, keyManager, nvAuthService, __) {
-            // USER_DECISION: If BYOK auth key is present, use BYOKAuthService. Otherwise, use NVAuthService.
-            // TRADEOFF: Currently, BYOKAuthService is a dummy.
-            if (keyManager.byokAuthKey != null && keyManager.byokAuthKey!.isNotEmpty) {
-              return BYOKAuthService(); // Re-instantiate or get from provider if it had state
-            }
-            return nvAuthService;
-          }),
-
-        // ARCHITECTURE: Resolve which AiService implementation to use based on BYOK keys.
-        ProxyProvider3<KeyManager, NVAiService, BYOKAiService, AiService>(
-          update: (_, keyManager, nvAiService, byokAiService, __) {
-            // USER_DECISION: If OpenAI API key is present, use BYOKAiService. Otherwise, use NVAiService.
-            if (keyManager.openAiKey != null && keyManager.openAiKey!.isNotEmpty) {
-              return BYOKAiService(keyManager.openAiKey!); // Re-instantiate with current key
-            }
-            return nvAiService;
-          }),
-
-        // ARCHITECTURE: Resolve which DataService implementation to use based on BYOK keys.
-        ProxyProvider3<KeyManager, NVDataService, BYOKDataService, DataService>(
-          update: (_, keyManager, nvDataService, byokDataService, __) {
-            // USER_DECISION: If BYOK data key is present, use BYOKDataService. Otherwise, use NVDataService.
-            // TRADEOFF: Currently, BYOKDataService is a dummy.
-            if (keyManager.byokDataKey != null && keyManager.byokDataKey!.isNotEmpty) {
-              return BYOKDataService(keyManager.byokDataKey);
-            }
-            return nvDataService;
-          }),
-
-        // ARCHITECTURE: Resolve which StorageService implementation to use based on BYOK keys.
-        ProxyProvider3<KeyManager, NVStorageService, BYOKStorageService, StorageService>(
-          update: (_, keyManager, nvStorageService, byokStorageService, __) {
-            // USER_DECISION: If BYOK storage key is present, use BYOKStorageService. Otherwise, use NVStorageService.
-            // TRADEOFF: Currently, BYOKStorageService is a dummy.
-            if (keyManager.byokStorageKey != null && keyManager.byokStorageKey!.isNotEmpty) {
-              return BYOKStorageService(keyManager.byokStorageKey);
-            }
-            return nvStorageService;
-          }),
-
-        // ARCHITECTURE: AuthController now depends on the resolved AuthService interface.
-        ChangeNotifierProxyProvider<AuthService, AuthController>(
-          create: (context) => AuthController(context.read<AuthService>()),
-          update: (_, AuthService auth, AuthController? previous) => previous!.._auth = auth, // Update the internal _auth reference
-        ),
-
-        // ARCHITECTURE: ApiService encapsulates all backend interactions, using the resolved interfaces.
-        ProxyProvider4<AuthService, DataService, StorageService, AiService, ApiService>(
-          update: (_, auth, data, storage, ai, __) => ApiService(auth, data, storage, ai)),
-
-        // ARCHITECTURE: ProfileProvider manages user profile state.
-        ChangeNotifierProxyProvider<AuthController, ProfileProvider>(
-          create: (context) => ProfileProvider(
-            context.read<AuthController>(),
-            context.read<ApiService>()),
-          update: (_, AuthController auth, ProfileProvider? previous) => previous!..updateAuth(auth)),
-        // ARCHITECTURE: MealProvider manages meal log state.
-        ChangeNotifierProxyProvider<AuthController, MealProvider>(
-          create: (context) => MealProvider(
-            context.read<AuthController>(),
-            context.read<ApiService>()),
-          update: (_, AuthController auth, MealProvider? previous) => previous!..updateAuth(auth)),
+        nv_provider.Provider<NVDataService>(create: (_) => nvData), // Provide NVDataService
+        ChangeNotifierProvider<ProfileProvider>(create: (context) => ProfileProvider(nvData, context.read<AuthController>())), // Provide ProfileProvider
+        ChangeNotifierProvider<MealProvider>(create: (context) => MealProvider(nvData, context.read<AuthController>())), // Provide MealProvider
       ],
-      child: const MyApp())));
+      child: const MyApp()));
 }
 
-/// The root widget of the CalorieCam application.
 class MyApp extends StatelessWidget {
-  /// Constructs a [MyApp].
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // ARCHITECTURE: MaterialApp.router for GoRouter integration.
-    // USER_DECISION: Localization wiring for multi-language support.
+    // ARCHITECTURE: Use GoRouter for navigation.
     return ValueListenableBuilder<Locale?>(
         valueListenable: AppLocaleController.instance.current,
         builder: (context, _nvBridgeLocale, _) {
@@ -384,15 +239,19 @@ class MyApp extends StatelessWidget {
           locale: _nvBridgeLocale,
           routerConfig: appRouter,
       debugShowCheckedModeBanner: false,
-      title: 'MealVista',
-      theme: AppTheme.lightTheme(),
-      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+      // USER_DECISION: Apply Material 3 theme.
+      theme: AppTheme.lightTheme,
+      // ARCHITECTURE: Configure localization delegates.
+      localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: AppLocalizations.supportedLocales);
-        });
+      supportedLocales: AppLocalizations.supportedLocales,
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle, // l10n: "MealMirror"
+    );
+        },
+    );
   }
 }

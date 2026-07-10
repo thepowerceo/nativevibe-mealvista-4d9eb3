@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:meal_vista/services/ai_service.dart';
+import 'package:meal_mirror/services/ai_service.dart';
 
 /// Service to handle AI-powered nutritional analysis of meal images.
 class AiNutritionService {

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:meal_vista/gen_l10n/app_localizations.dart';
-import 'package:meal_vista/screens/home_screen.dart';
-import 'package:meal_vista/screens/camera_screen.dart';
-import 'package:meal_vista/screens/manual_meal_entry_screen.dart';
-import 'package:meal_vista/screens/history_screen.dart'; // New import
-import 'package:meal_vista/screens/nutrition_dashboard_screen.dart'; // New import
-import 'package:meal_vista/screens/profile_screen.dart'; // Assuming profile screen exists
+import 'package:meal_mirror/gen_l10n/app_localizations.dart'; // Corrected package name
+import 'package:meal_mirror/models/meal_log.dart'; // New import
+import 'package:meal_mirror/screens/home_screen.dart';
+import 'package:meal_mirror/screens/camera_screen.dart';
+import 'package:meal_mirror/screens/manual_meal_entry_screen.dart';
+import 'package:meal_mirror/screens/history_screen.dart';
+import 'package:meal_mirror/screens/nutrition_dashboard_screen.dart';
+import 'package:meal_mirror/screens/profile_screen.dart';
+import 'package:meal_mirror/screens/meal_analysis_screen.dart'; // New import
+import 'package:meal_mirror/screens/meal_detail_screen.dart'; // New import
+import 'package:meal_mirror/models/meal.dart';
 
 // ARCHITECTURE: GoRouter configuration for app navigation.
 final GoRouter appRouter = GoRouter(
@@ -55,6 +59,26 @@ final GoRouter appRouter = GoRouter(
       path: '/manual_meal_entry',
       builder: (BuildContext context, GoRouterState state) {
         return const ManualMealEntryScreen();
+      },
+    ),
+    GoRoute(
+      path: '/meal_analysis',
+      builder: (BuildContext context, GoRouterState state) {
+        final String? imagePath = state.extra as String?;
+        if (imagePath == null) {
+          return const Text('Error: Image path not provided.'); // TRADEOFF: Simple error for missing extra
+        }
+        return MealAnalysisScreen(imagePath: imagePath);
+      },
+    ),
+    GoRoute(
+      path: '/meal_detail',
+      builder: (BuildContext context, GoRouterState state) {
+        final MealLog? mealLog = state.extra as MealLog?;
+        if (mealLog == null) {
+          return const Text('Error: Meal log not provided.'); // TRADEOFF: Simple error for missing extra
+        }
+        return MealDetailScreen(mealLog: mealLog);
       },
     ),
   ],

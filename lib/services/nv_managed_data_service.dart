@@ -1,5 +1,5 @@
-import 'package:meal_vista/services/api_service.dart'; // For DataService abstract class
-import 'package:meal_vista/services/nv_data_service.dart'; // Original NVDataService
+import 'package:meal_mirror/services/api_service.dart'; // For DataService abstract class
+import 'package:meal_mirror/services/nv_data_service.dart'; // Original NVDataService
 
 // ARCHITECTURE: Wrapper for NativeVibe's managed data service
 // to conform to the abstract DataService interface.

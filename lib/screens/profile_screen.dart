@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:meal_vista/providers/auth_controller.dart';
-import 'package:meal_vista/providers/profile_provider.dart';
-import 'package:meal_vista/gen_l10n/app_localizations.dart';
-import 'package:meal_vista/widgets/shared/shimmer_effect.dart';
-import 'package:meal_vista/models/user_profile.dart';
+import 'package:meal_mirror/providers/auth_controller.dart';
+import 'package:meal_mirror/providers/profile_provider.dart';
+import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:meal_mirror/widgets/shared/shimmer_effect.dart';
+import 'package:meal_mirror/models/user_profile.dart';
 
 /// A screen to display and edit the user's profile and daily calorie goal.
 class ProfileScreen extends StatefulWidget {

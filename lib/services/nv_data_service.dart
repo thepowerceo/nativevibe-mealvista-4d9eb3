@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:meal_vista/config/nv_config.dart';
-import 'package:meal_vista/services/auth_service.dart';
-import 'package:meal_vista/services/data_service.dart';
+import 'package:meal_mirror/config/nv_config.dart';
+import 'package:meal_mirror/services/auth_service.dart';
+import 'package:meal_mirror/services/data_service.dart';
 
 /// NativeVibe managed data service implementation.
 ///

@@ -1,5 +1,5 @@
-import 'package:meal_vista/services/auth_service.dart';
-import 'package:meal_vista/services/nv_auth_service.dart'; // Original NVAuthService
+import 'package:meal_mirror/services/auth_service.dart';
+import 'package:meal_mirror/services/nv_auth_service.dart'; // Original NVAuthService
 
 // ARCHITECTURE: Wrapper for NativeVibe's managed authentication service
 // to conform to the abstract AuthService interface.

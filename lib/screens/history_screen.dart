@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:meal_vista/gen_l10n/app_localizations.dart';
-import 'package:meal_vista/providers/meal_provider.dart';
-import 'package:meal_vista/models/meal_log.dart';
-import 'package:meal_vista/widgets/history/meal_history_card.dart';
-import 'package:meal_vista/widgets/history/date_header.dart';
-import 'package:meal_vista/widgets/history/history_empty_state.dart';
-import 'package:meal_vista/widgets/history/history_loading_skeleton.dart';
+import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:meal_mirror/providers/meal_provider.dart';
+import 'package:meal_mirror/models/meal_log.dart';
+import 'package:meal_mirror/widgets/history/meal_history_card.dart';
+import 'package:meal_mirror/widgets/history/date_header.dart';
+import 'package:meal_mirror/widgets/history/history_empty_state.dart';
+import 'package:meal_mirror/widgets/history/history_loading_skeleton.dart';
 import 'package:intl/intl.dart'; // For date formatting
 
 class HistoryScreen extends StatelessWidget {

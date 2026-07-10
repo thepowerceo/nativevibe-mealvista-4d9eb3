@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "dev.nativevibe.mealvista"
+    namespace = "macro_muse"
     compileSdk = 35
     ndkVersion = "26.1.10909125"
 
@@ -31,7 +31,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.nativevibe.mealvista"
+        applicationId = "macro_muse"
         minSdk = 21
         targetSdk = 35
         versionCode = 1

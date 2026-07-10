@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:meal_vista/gen_l10n/app_localizations.dart';
-import 'package:meal_vista/models/meal_log.dart';
-import 'package:meal_vista/providers/meal_provider.dart';
+import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:meal_mirror/models/meal_log.dart';
+import 'package:meal_mirror/providers/meal_provider.dart';
 import 'package:provider/provider.dart';
 
 /// A screen for manually entering meal details.

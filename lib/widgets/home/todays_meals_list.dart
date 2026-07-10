@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:meal_vista/models/meal_log.dart';
-import 'package:meal_vista/widgets/home/meal_log_card.dart';
-import 'package:meal_vista/widgets/shared/shimmer_effect.dart';
-import 'package:meal_vista/widgets/shared/meal_log_skeleton.dart';
-import 'package:meal_vista/gen_l10n/app_localizations.dart';
+import 'package:meal_mirror/models/meal_log.dart';
+import 'package:meal_mirror/widgets/home/meal_log_card.dart';
+import 'package:meal_mirror/widgets/shared/shimmer_effect.dart';
+import 'package:meal_mirror/widgets/shared/meal_log_skeleton.dart';
+import 'package:meal_mirror/gen_l10n/app_localizations.dart';
 
 class TodaysMealsList extends StatelessWidget {
   final List<MealLog> meals;

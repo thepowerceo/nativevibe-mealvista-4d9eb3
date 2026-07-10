@@ -1,22 +1,9 @@
-# APP_BLUEPRINT
+# App Blueprint (Auto-Generated)
 
-> Auto-generated: 2026-07-10T06:19:55.867Z
-> Version: undefined
-
-## Overview
-
-- **App Name**: Unknown
-- **Screens**: 0
-- **Total Files**: 0
-
-## Navigation
-
-_Navigation not analyzed_
+## Screens
+- **undefined**: /
+- **undefined**: /history
+- **undefined**: /profile
 
 ## State Management
-
-- **Primary**: Unknown
-
----
-
-_Last Built: 2026-07-10T06:19:55.867Z_
+Approach: provider

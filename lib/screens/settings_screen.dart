@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:meal_vista/gen_l10n/app_localizations.dart';
-import 'package:meal_vista/config/nv_config.dart';
-import 'package:meal_vista/providers/auth_controller.dart';
+import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:meal_mirror/config/nv_config.dart';
+import 'package:meal_mirror/providers/auth_controller.dart';
 
 /// A screen for managing application settings, including BYOK configuration.
 class SettingsScreen extends StatefulWidget {

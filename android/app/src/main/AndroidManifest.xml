@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="MealVista"
+        android:label="MacroMuse"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -25,7 +25,7 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="https" android:host="meal-vista.nativevibe.app"/>
+                <data android:scheme="https" android:host="macro-muse-4d9e.nativevibe.app"/>
             </intent-filter>
         </activity>
         <meta-data
