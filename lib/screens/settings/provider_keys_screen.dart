@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:meal_mirror/services/storage/secure_storage_service.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/services/storage/secure_storage_service.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
 
 // USER_DECISION: Settings screen for users to enter their own API keys.
 class ProviderKeysScreen extends StatefulWidget {

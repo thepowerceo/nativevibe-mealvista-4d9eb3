@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart';
-import 'package:meal_mirror/providers/auth_controller.dart';
-import 'package:meal_mirror/providers/meal_provider.dart';
-import 'package:meal_mirror/providers/profile_provider.dart';
-import 'package:meal_mirror/widgets/home/add_meal_button.dart';
-import 'package:meal_mirror/widgets/home/calorie_summary_card.dart';
-import 'package:meal_mirror/widgets/home/todays_meals_list.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/providers/auth_controller.dart';
+import 'package:macro_muse/providers/meal_provider.dart';
+import 'package:macro_muse/providers/profile_provider.dart';
+import 'package:macro_muse/widgets/home/calorie_summary_card.dart';
+import 'package:macro_muse/widgets/home/todays_meals_list.dart';
 import 'package:provider/provider.dart';
 
 /// The main home screen of the CalorieCam application.
@@ -49,6 +48,38 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // USER_DECISION: Function to show a bottom sheet for adding a meal.
+  void _showAddMealOptions(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext bc) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: Text(l10n.takePhoto), // l10n: "Take Photo"
+                onTap: () {
+                  Navigator.pop(bc); // Close the bottom sheet
+                  context.push('/camera'); // Navigate to camera screen
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.edit_note),
+                title: Text(l10n.manualEntry), // l10n: "Manual Entry"
+                onTap: () {
+                  Navigator.pop(bc); // Close the bottom sheet
+                  context.push('/manual_meal_entry'); // Navigate to manual meal entry screen
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -78,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appName), // l10n: "CalorieCam"
+        title: Text(l10n.appName), // l10n: "MacroMuse"
         centerTitle: true,
         actions: [
           IconButton(
@@ -121,7 +152,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      floatingActionButton: const AddMealButton(),
+      // USER_DECISION: Replace AddMealButton with a FloatingActionButton that opens a bottom sheet.
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddMealOptions(context),
+        child: const Icon(Icons.add),
+        tooltip: l10n.addMeal, // l10n: "Add Meal"
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
 
 class CalorieSummaryCard extends StatelessWidget {
   final int consumedCalories;

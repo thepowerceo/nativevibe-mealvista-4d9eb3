@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart'; // For kIsWeb
 import 'package:image_picker/image_picker.dart';
 // kIsWeb guard: permission_handler has no web support — wrap usage in if (!kIsWeb)
 import 'package:permission_handler/permission_handler.dart';
-import 'package:meal_mirror/widgets/manual_meal_form.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart'; // Assuming l10n is set up
+import 'package:macro_muse/widgets/manual_meal_form.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart'; // Assuming l10n is set up
 
 class CaptureScreen extends StatefulWidget {
   const CaptureScreen({super.key});

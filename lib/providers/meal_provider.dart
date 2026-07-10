@@ -1,66 +1,59 @@
 import 'package:flutter/material.dart';
-import 'package:meal_mirror/models/meal_log.dart';
-import 'package:meal_mirror/services/nv_data_service.dart';
-import 'package:meal_mirror/providers/auth_controller.dart'; // Import AuthController
+import 'package:macro_muse/models/meal_log.dart';
+import 'package:macro_muse/services/api_service.dart';
+import 'package:macro_muse/providers/auth_controller.dart';
+import 'package:provider/provider.dart';
 
-// ARCHITECTURE: Provider for managing meal logs.
-class MealProvider extends ChangeNotifier {
-  final NVDataService _dataService;
-  final AuthController _authController; // Dependency on AuthController
+class MealProvider with ChangeNotifier {
+  final AuthController _auth;
+  final ApiService _api;
 
   List<MealLog> _meals = [];
   bool _isLoading = false;
   String? _errorMessage;
 
+  MealProvider(this._auth, this._api) {
+    _auth.addListener(_onAuthChange);
+    if (_auth.isSignedIn) {
+      fetchMeals();
+    }
+  }
+
+  void updateAuth(AuthController newAuth) {
+    // No need to remove/add listener if AuthController instance is stable
+    // and only its internal state changes.
+    // If AuthController instance itself changes, ProxyProvider will handle it.
+  }
+
+  void _onAuthChange() {
+    if (_auth.isSignedIn) {
+      fetchMeals();
+    } else {
+      _meals = [];
+      notifyListeners();
+    }
+  }
+
   List<MealLog> get meals => _meals;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  MealProvider(this._dataService, this._authController) {
-    _authController.addListener(_onAuthChange);
-    _loadMeals(); // Load meals initially
-  }
-
-  @override
-  void dispose() {
-    _authController.removeListener(_onAuthChange);
-    super.dispose();
-  }
-
-  void _onAuthChange() {
-    // Reload meals when auth state changes (e.g., user signs in/out)
-    _meals = []; // Clear existing meals
-    _loadMeals();
-  }
-
-  Future<void> _loadMeals() async {
-    if (!_authController.isSignedIn) {
+  Future<void> fetchMeals() async {
+    if (!_auth.isSignedIn) {
       _meals = [];
-      _errorMessage = null;
       notifyListeners();
       return;
     }
-
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final String? userId = _authController.currentUser?['id'] as String?;
-      if (userId == null) {
-        throw Exception('User ID not available for loading meals.');
-      }
-
-      // USER_DECISION: Fetch meals for the current user.
-      final List<Map<String, dynamic>> mealData = await _dataService.list(
-        collection: 'meal_logs',
-        ownerUid: userId,
-      );
-      _meals = mealData.map((json) => MealLog.fromJson(json)).toList();
-      _meals.sort((a, b) => b.capturedAt.compareTo(a.capturedAt)); // Sort by most recent
+      final fetchedMeals = await _api.dataService.list('meals');
+      _meals = fetchedMeals.map((json) => MealLog.fromJson(json)).toList();
+      _meals.sort((a, b) => b.timestamp.compareTo(a.timestamp)); // Sort by newest first
     } catch (e) {
-      _errorMessage = e.toString();
-      debugPrint('Error loading meals: $_errorMessage');
+      _errorMessage = 'Failed to fetch meals: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -68,122 +61,82 @@ class MealProvider extends ChangeNotifier {
   }
 
   Future<void> addMeal(MealLog meal) async {
-    if (!_authController.isSignedIn || _authController.currentUser == null) {
-      _errorMessage = 'User not signed in.';
+    if (!_auth.isSignedIn) {
+      _errorMessage = 'Not signed in to add meal.';
       notifyListeners();
       return;
     }
-
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final String? userId = _authController.currentUser!['id'] as String?;
-      if (userId == null) {
-        throw Exception('User ID not available for adding meal.');
-      }
-
-      // Ensure ownerUid and profileId are correctly set
-      final mealToSave = meal.copyWith(
-        ownerUid: userId,
-        profileId: userId,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
-
-      // USER_DECISION: Add meal to 'meal_logs' collection.
-      final Map<String, dynamic> newMealData = await _dataService.create(
-        collection: 'meal_logs',
-        documentId: mealToSave.id,
-        data: mealToSave.toJson(),
-      );
-
-      _meals.insert(0, MealLog.fromJson(newMealData)); // Add to the beginning
-      _meals.sort((a, b) => b.capturedAt.compareTo(a.capturedAt)); // Re-sort
+      // The NVDataService.create method automatically adds owner_uid.
+      // We pass the meal data, and the service handles the rest.
+      final newMealData = await _api.dataService.create('meals', meal.toJson());
+      final newMeal = MealLog.fromJson(newMealData);
+      _meals.insert(0, newMeal); // Add to the beginning
     } catch (e) {
-      _errorMessage = e.toString();
-      debugPrint('Error adding meal: $_errorMessage');
-      rethrow; // Rethrow to be caught by UI
+      _errorMessage = 'Failed to add meal: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  Future<void> updateMeal(MealLog meal) async {
-    if (!_authController.isSignedIn || _authController.currentUser == null) {
-      _errorMessage = 'User not signed in.';
-      notifyListeners();
-      return;
+  // New method for history screen
+  Map<DateTime, List<MealLog>> get mealsGroupedByDate {
+    if (_meals.isEmpty) return {};
+
+    final Map<DateTime, List<MealLog>> grouped = {};
+    for (var meal in _meals) {
+      final date = DateTime(meal.timestamp.year, meal.timestamp.month, meal.timestamp.day);
+      grouped.putIfAbsent(date, () => []).add(meal);
     }
 
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+    // Sort meals within each group by timestamp (newest first)
+    grouped.forEach((key, value) {
+      value.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    });
 
-    try {
-      final String? userId = _authController.currentUser!['id'] as String?;
-      if (userId == null) {
-        throw Exception('User ID not available for updating meal.');
-      }
-
-      final mealToUpdate = meal.copyWith(updatedAt: DateTime.now());
-
-      // USER_DECISION: Update meal in 'meal_logs' collection.
-      await _dataService.update(
-        collection: 'meal_logs',
-        documentId: mealToUpdate.id,
-        data: mealToUpdate.toJson(),
-      );
-
-      final index = _meals.indexWhere((m) => m.id == mealToUpdate.id);
-      if (index != -1) {
-        _meals[index] = mealToUpdate;
-        _meals.sort((a, b) => b.capturedAt.compareTo(a.capturedAt)); // Re-sort
-      }
-    } catch (e) {
-      _errorMessage = e.toString();
-      debugPrint('Error updating meal: $_errorMessage');
-      rethrow;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    // Sort the dates themselves (newest date first)
+    final sortedDates = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+    return { for (var date in sortedDates) date : grouped[date]! };
   }
 
-  Future<void> deleteMeal(String mealId) async {
-    if (!_authController.isSignedIn || _authController.currentUser == null) {
-      _errorMessage = 'User not signed in.';
-      notifyListeners();
-      return;
+  // New method for dashboard screen
+  Map<String, double> getDailyNutritionSummary(DateTime date) {
+    final startOfDay = DateTime(date.year, date.month, date.day);
+    final endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59);
+
+    final mealsForDay = _meals.where((meal) =>
+        meal.timestamp.isAfter(startOfDay.subtract(const Duration(milliseconds: 1))) && // Inclusive start
+        meal.timestamp.isBefore(endOfDay.add(const Duration(milliseconds: 1))) // Inclusive end
+    ).toList();
+
+    double totalCalories = 0;
+    double totalProtein = 0;
+    double totalCarbs = 0;
+    double totalFat = 0;
+
+    for (var meal in mealsForDay) {
+      totalCalories += meal.calories;
+      totalProtein += meal.protein;
+      totalCarbs += meal.carbs;
+      totalFat += meal.fat;
     }
 
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+    return {
+      'calories': totalCalories,
+      'protein': totalProtein,
+      'carbs': totalCarbs,
+      'fat': totalFat,
+    };
+  }
 
-    try {
-      final String? userId = _authController.currentUser!['id'] as String?;
-      if (userId == null) {
-        throw Exception('User ID not available for deleting meal.');
-      }
-
-      // USER_DECISION: Delete meal from 'meal_logs' collection.
-      await _dataService.delete(
-        collection: 'meal_logs',
-        documentId: mealId,
-        ownerUid: userId,
-      );
-
-      _meals.removeWhere((meal) => meal.id == mealId);
-    } catch (e) {
-      _errorMessage = e.toString();
-      debugPrint('Error deleting meal: $_errorMessage');
-      rethrow;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+  @override
+  void dispose() {
+    _auth.removeListener(_onAuthChange);
+    super.dispose();
   }
 }

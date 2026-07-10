@@ -1,6 +1,6 @@
 import 'dart:typed_data';
-import 'package:meal_mirror/services/storage_service.dart';
-import 'package:meal_mirror/services/nv_storage_service.dart'; // Original NVStorageService
+import 'package:macro_muse/services/storage_service.dart';
+import 'package:macro_muse/services/nv_storage_service.dart'; // Original NVStorageService
 
 // ARCHITECTURE: Wrapper for NativeVibe's managed storage service
 // to conform to the abstract StorageService interface.

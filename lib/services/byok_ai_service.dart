@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:meal_mirror/services/ai_service.dart';
+import 'package:macro_muse/services/ai_service.dart';
 
 // ARCHITECTURE: BYOK AI service implementation using OpenAI.
 class BYOKAiService implements AiService {

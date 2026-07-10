@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:meal_mirror/models/user_profile.dart';
-import 'package:meal_mirror/providers/auth_controller.dart';
-import 'package:meal_mirror/services/api_service.dart';
+import 'package:macro_muse/models/user_profile.dart';
+import 'package:macro_muse/providers/auth_controller.dart';
+import 'package:macro_muse/services/api_service.dart';
 
 /// Manages the user's profile data and daily calorie goal.
 class ProfileProvider extends ChangeNotifier {

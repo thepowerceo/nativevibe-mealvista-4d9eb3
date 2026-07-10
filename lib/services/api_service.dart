@@ -1,9 +1,9 @@
-import 'package:meal_mirror/models/meal_log.dart';
-import 'package:meal_mirror/models/user_profile.dart';
-import 'package:meal_mirror/services/ai_service.dart';
-import 'package:meal_mirror/services/auth_service.dart';
-import 'package:meal_mirror/services/data_service.dart';
-import 'package:meal_mirror/services/storage_service.dart';
+import 'package:macro_muse/models/meal_log.dart';
+import 'package:macro_muse/models/user_profile.dart';
+import 'package:macro_muse/services/ai_service.dart';
+import 'package:macro_muse/services/auth_service.dart';
+import 'package:macro_muse/services/data_service.dart';
+import 'package:macro_muse/services/storage_service.dart';
 
 /// A service that provides a unified API for interacting with various backend services.
 ///

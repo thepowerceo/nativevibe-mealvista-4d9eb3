@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart';
-import 'package:meal_mirror/providers/meal_provider.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/providers/meal_provider.dart';
 import 'package:intl/intl.dart'; // For date formatting
-import 'package:meal_mirror/widgets/history/meal_history_card.dart'; // Reusing meal card
+import 'package:macro_muse/widgets/history/meal_history_card.dart'; // Reusing meal card
 
 class NutritionDashboardScreen extends StatefulWidget {
   const NutritionDashboardScreen({super.key});

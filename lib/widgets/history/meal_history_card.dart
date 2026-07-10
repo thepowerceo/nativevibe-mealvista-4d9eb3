@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:meal_mirror/models/meal_log.dart';
+import 'package:macro_muse/models/meal_log.dart';
 import 'package:intl/intl.dart'; // For time formatting
 
 class MealHistoryCard extends StatelessWidget {

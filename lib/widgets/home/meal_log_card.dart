@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:meal_mirror/models/meal_log.dart';
+import 'package:macro_muse/models/meal_log.dart';
 import 'package:intl/intl.dart';
-import 'package:meal_mirror/utils/extensions.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/utils/extensions.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class MealLogCard extends StatelessWidget {

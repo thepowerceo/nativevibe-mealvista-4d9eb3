@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart';
+import 'package:macro_muse/gen_l10n/app_localizations.dart';
 
 class DateHeader extends StatelessWidget {
   final DateTime date;

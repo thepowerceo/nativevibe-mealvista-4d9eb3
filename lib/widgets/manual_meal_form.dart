@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:meal_mirror/gen_l10n/app_localizations.dart'; // Assuming this exists
+import 'package:macro_muse/gen_l10n/app_localizations.dart'; // Assuming this exists
 
 class ManualMealForm extends StatefulWidget {
   final Function(Map<String, dynamic>) onSave;

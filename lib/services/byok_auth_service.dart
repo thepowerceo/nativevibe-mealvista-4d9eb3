@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:meal_mirror/services/auth_service.dart';
+import 'package:macro_muse/services/auth_service.dart';
 
 // ARCHITECTURE: Placeholder BYOK authentication service.
 // TRADEOFF: This is a dummy implementation as no specific BYOK auth provider was specified.

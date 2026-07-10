@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:meal_mirror/widgets/shared/shimmer_effect.dart'; // Assuming this exists
+import 'package:macro_muse/widgets/shared/shimmer_effect.dart'; // Assuming this exists
 
 class HistoryLoadingSkeleton extends StatelessWidget {
   const HistoryLoadingSkeleton({super.key});

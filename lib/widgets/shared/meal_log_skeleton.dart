@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:meal_mirror/widgets/shared/shimmer_effect.dart';
+import 'package:macro_muse/widgets/shared/shimmer_effect.dart';
 
 class MealLogSkeleton extends StatelessWidget {
   const MealLogSkeleton({super.key});

@@ -1,183 +1,357 @@
 {
   "@@locale": "en",
   "addFirstMealButton": "Add Your First Meal",
+  "@addFirstMealButton": {
+    "description": "role:button"
+  },
   "addMeal": "Add Meal",
+  "@addMeal": {
+    "description": "role:label"
+  },
   "addMealButtonLabel": "Add Meal",
-  "addMealButtonTooltip": "Add Meal",
+  "@addMealButtonLabel": {
+    "description": "role:label"
+  },
+  "addMealButtonTooltip": "Capture a new meal photo",
   "@addMealButtonTooltip": {
     "description": "role:label"
   },
   "addYourFirstMealMessage": "Tap the ",
-  "aiAnalysisPrompt": "Identify the food items in this image, estimate their calories and macronutrients (protein, carbs, fat) in grams, and provide a brief summary. Format the output as a JSON object with a 'summary' string, 'total_calories' integer, and an array of 'items' where each item has 'name', 'estimated_calories' (int), 'estimated_protein_g' (double), 'estimated_carbs_g' (double), 'estimated_fat_g' (double), and 'portion_text' (string). If you cannot identify, return 0 calories and 'Unknown Meal'.",
-  "@aiAnalysisPrompt": {
+  "@addYourFirstMealMessage": {
     "description": "role:paragraph"
   },
-  "aiQuotaExceededError": "AI quota exceeded. Remaining credits: {remaining}.",
-  "@aiQuotaExceededError": {
+  "analysisComplete": "Analysis Complete!",
+  "@analysisComplete": {
+    "description": "role:label"
+  },
+  "analysisFailed": "Analysis failed: {error}",
+  "@analysisFailed": {
     "placeholders": {
-      "remaining": {
-        "type": "String"
+      "error": {
+        "type": "Object"
       }
     },
     "description": "role:label"
   },
+  "analysisFailedTitle": "Analysis Failed",
+  "@analysisFailedTitle": {
+    "description": "role:label"
+  },
   "analysisFailedTooltip": "Анализът е неуспешен",
+  "@analysisFailedTooltip": {
+    "description": "role:label"
+  },
   "analyzingMeal": "Analyzing meal...",
   "@analyzingMeal": {
     "description": "role:label"
   },
   "analyzingMealSnackbar": "Анализиране на храненето...",
+  "@analyzingMealSnackbar": {
+    "description": "role:label"
+  },
   "anonymousUser": "Анонимен потребител",
+  "@anonymousUser": {
+    "description": "role:label"
+  },
   "appName": "CalorieCam",
-  "appTitle": "MealMirror",
+  "@appName": {
+    "description": "role:label"
+  },
+  "appTitle": "MealVista",
   "@appTitle": {
     "description": "role:label"
   },
+  "backToHome": "Back to Home",
+  "@backToHome": {
+    "description": "role:label"
+  },
   "byokAuthApiKeyHint": "Your custom auth API key",
+  "@byokAuthApiKeyHint": {
+    "description": "role:field_hint"
+  },
   "byokAuthApiKeyLabel": "Auth API Key",
+  "@byokAuthApiKeyLabel": {
+    "description": "role:label"
+  },
   "byokAuthBaseUrlHint": "e.g., https://your-auth-service.com",
+  "@byokAuthBaseUrlHint": {
+    "description": "role:field_hint"
+  },
   "byokAuthBaseUrlLabel": "Auth Base URL",
+  "@byokAuthBaseUrlLabel": {
+    "description": "role:label"
+  },
   "byokDataApiKeyHint": "Your custom data API key",
+  "@byokDataApiKeyHint": {
+    "description": "role:field_hint"
+  },
   "byokDataApiKeyLabel": "Data API Key",
+  "@byokDataApiKeyLabel": {
+    "description": "role:label"
+  },
   "byokDataBaseUrlHint": "e.g., https://your-data-service.com",
+  "@byokDataBaseUrlHint": {
+    "description": "role:field_hint"
+  },
   "byokDataBaseUrlLabel": "Data Base URL",
+  "@byokDataBaseUrlLabel": {
+    "description": "role:label"
+  },
   "byokServiceSettingsTitle": "BYOK Service Settings (Optional)",
+  "@byokServiceSettingsTitle": {
+    "description": "role:label"
+  },
   "byokStorageApiKeyHint": "Your custom storage API key",
+  "@byokStorageApiKeyHint": {
+    "description": "role:field_hint"
+  },
   "byokStorageApiKeyLabel": "Storage API Key",
+  "@byokStorageApiKeyLabel": {
+    "description": "role:label"
+  },
   "byokStorageBaseUrlHint": "e.g., https://your-storage-service.com",
+  "@byokStorageBaseUrlHint": {
+    "description": "role:field_hint"
+  },
   "byokStorageBaseUrlLabel": "Storage Base URL",
+  "@byokStorageBaseUrlLabel": {
+    "description": "role:label"
+  },
   "calorieGoalValue": "{calories} kcal",
+  "@calorieGoalValue": {
+    "placeholders": {
+      "calories": {
+        "type": "String"
+      }
+    },
+    "description": "role:label"
+  },
   "calories": "Calories",
+  "@calories": {
+    "description": "role:label"
+  },
   "caloriesConsumed": "Calories Consumed {arg0} {arg1}",
-  "caloriesLabel": "kcal",
+  "@caloriesConsumed": {
+    "placeholders": {
+      "arg0": {
+        "type": "String"
+      },
+      "arg1": {
+        "type": "String"
+      }
+    },
+    "description": "role:label"
+  },
+  "caloriesLabel": "Calories (kcal)",
+  "@caloriesLabel": {
+    "description": "role:label"
+  },
   "caloriesLabelText": "Calories (kcal)",
   "@caloriesLabelText": {
     "description": "role:label"
   },
   "caloriesRemainingTitle": "Оставащи калории",
+  "@caloriesRemainingTitle": {
+    "description": "role:label"
+  },
   "caloriesRequired": "Calories cannot be empty.",
   "@caloriesRequired": {
     "description": "role:label"
   },
-  "calorieSummaryCardGoal": "Goal",
-  "@calorieSummaryCardGoal": {
-    "description": "role:label"
-  },
-  "calorieSummaryCardRemaining": "Remaining",
-  "@calorieSummaryCardRemaining": {
-    "description": "role:label"
-  },
-  "calorieSummaryCardTitle": "Daily Summary",
-  "@calorieSummaryCardTitle": {
-    "description": "role:label"
-  },
   "cameraCapture": "Camera Capture",
-  "cameraCaptureButtonTooltip": "Capture Photo",
-  "@cameraCaptureButtonTooltip": {
+  "@cameraCapture": {
     "description": "role:label"
   },
-  "cameraError": "Camera error or not available.",
-  "cameraFunctionalityLimitedWeb": "Camera functionality is limited on web. Please use gallery or manual entry.",
+  "cameraError": "Camera error or not available. {arg0}",
+  "@cameraError": {
+    "description": "role:label",
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
+  "cameraFunctionalityLimitedWeb": "Camera functionality is limited on web. Please use ",
   "@cameraFunctionalityLimitedWeb": {
     "description": "role:label"
   },
   "cameraLoadingFallbackMessage": "Camera is still loading or encountered an issue. Please use manual entry.",
-  "cameraPermissionDenied": "Camera permission denied. Please enable it in settings.",
+  "@cameraLoadingFallbackMessage": {
+    "description": "role:paragraph"
+  },
+  "cameraPermissionDenied": "Camera permission denied.",
   "@cameraPermissionDenied": {
     "description": "role:label"
   },
-  "cameraPermissionDeniedMessage": "Camera permission denied. Please enable it in settings to use camera capture.",
+  "cameraPermissionDeniedMessage": "Please grant camera permission in settings to use this feature.",
+  "@cameraPermissionDeniedMessage": {
+    "description": "role:paragraph"
+  },
   "cameraPermissionDeniedTitle": "Camera Permission Denied",
-  "cameraPermissionNotAvailable": "Camera not available on this device.",
-  "@cameraPermissionNotAvailable": {
+  "@cameraPermissionDeniedTitle": {
     "description": "role:label"
-  },
-  "cameraPermissionPermanentlyDenied": "Camera permission permanently denied. Please enable it in settings.",
-  "@cameraPermissionPermanentlyDenied": {
-    "description": "role:label"
-  },
-  "cameraPermissionRequest": "Camera permission is required to take meal photos.",
-  "@cameraPermissionRequest": {
-    "description": "role:label"
-  },
-  "cameraPermissionSettings": "Open Settings",
-  "@cameraPermissionSettings": {
-    "description": "role:label"
-  },
-  "cameraScreenTitle": "Take a Photo",
-  "@cameraScreenTitle": {
-    "description": "role:appbar_title"
   },
   "cameraSource": "Камера",
-  "cameraSwitchButtonTooltip": "Switch Camera",
-  "@cameraSwitchButtonTooltip": {
+  "@cameraSource": {
     "description": "role:label"
   },
   "cameraUnavailableMessage": "Camera is not available on this device or platform. Please use manual entry.",
+  "@cameraUnavailableMessage": {
+    "description": "role:paragraph"
+  },
   "cameraWebNotSupported": "Camera Web Not Supported",
   "@cameraWebNotSupported": {
     "description": "role:label"
   },
   "cancelButton": "Отказ",
+  "@cancelButton": {
+    "description": "role:button"
+  },
+  "capturedMealImage": "Captured meal image",
+  "@capturedMealImage": {
+    "description": "role:label"
+  },
   "captureMeal": "Capture Meal",
+  "@captureMeal": {
+    "description": "role:label"
+  },
   "captureOrSelectImage": "Capture or Select Image",
+  "@captureOrSelectImage": {
+    "description": "role:label"
+  },
   "carbsGrams": "Carbs (g)",
+  "@carbsGrams": {
+    "description": "role:label"
+  },
   "carbsLabel": "Carbohydrates (g)",
   "@carbsLabel": {
     "description": "role:label"
   },
   "clearKeysButton": "Clear Keys",
+  "@clearKeysButton": {
+    "description": "role:button"
+  },
   "consumedStat": "Приети",
+  "@consumedStat": {
+    "description": "role:label"
+  },
   "countryCode": "Country Code",
+  "@countryCode": {
+    "description": "role:label"
+  },
   "dailyCalorieGoalTitle": "Дневна цел за калории",
+  "@dailyCalorieGoalTitle": {
+    "description": "role:label"
+  },
   "dailyCalorieProgressTitle": "Daily Calorie Progress",
+  "@dailyCalorieProgressTitle": {
+    "description": "role:label"
+  },
   "dailyGoalLabel": "Дневна цел (kcal)",
+  "@dailyGoalLabel": {
+    "description": "role:label"
+  },
   "dashboardScreenTitle": "Nutrition Dashboard",
+  "@dashboardScreenTitle": {
+    "description": "role:appbar_title"
+  },
   "dashboardTabLabel": "Dashboard",
   "@dashboardTabLabel": {
     "description": "role:label"
   },
   "editCalorieGoalTitle": "Редактиране на целта за калории",
+  "@editCalorieGoalTitle": {
+    "description": "role:label"
+  },
   "enterManually": "Enter Manually",
+  "@enterManually": {
+    "description": "role:label"
+  },
   "enterValidNumber": "Please enter a valid number.",
   "@enterValidNumber": {
     "description": "role:label"
   },
   "errorLoadingHistory": "Неуспешно зареждане на историята",
+  "@errorLoadingHistory": {
+    "description": "role:label"
+  },
   "errorLoadingMeals": "Грешка при зареждане на храненията",
+  "@errorLoadingMeals": {
+    "description": "role:label"
+  },
   "errorLoadingProfile": "Грешка при зареждане на профила",
+  "@errorLoadingProfile": {
+    "description": "role:label"
+  },
   "errorOccurredSnackbar": "Възникна грешка",
+  "@errorOccurredSnackbar": {
+    "description": "role:label"
+  },
   "failedToCaptureImage": "Failed to capture image.",
+  "@failedToCaptureImage": {
+    "description": "role:label"
+  },
   "failedToCapturePhoto": "Failed to capture photo",
   "@failedToCapturePhoto": {
     "description": "role:label"
   },
   "failedToLogMeal": "Failed to log meal",
+  "@failedToLogMeal": {
+    "description": "role:label"
+  },
   "failedToPickImage": "Failed to pick image",
   "@failedToPickImage": {
     "description": "role:label"
   },
-  "failedToSaveMeal": "Failed to save meal",
+  "failedToSaveMeal": "Failed to save meal {arg0}",
+  "@failedToSaveMeal": {
+    "description": "role:label",
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "fatGrams": "Fat (g)",
+  "@fatGrams": {
+    "description": "role:label"
+  },
   "fatLabel": "Fat (g)",
   "@fatLabel": {
     "description": "role:label"
   },
-  "foodNameLabelText": "Food Name",
-  "foodNameRequired": "Food name cannot be empty.",
-  "gallerySource": "Фото галерия",
-  "goalStat": "Цел",
-  "history": "History",
-  "historyEmptyStateMessage": "Start tracking your meals to see your history here.",
-  "@historyEmptyStateMessage": {
-    "description": "role:paragraph"
+  "foodName": "Food Name",
+  "@foodName": {
+    "description": "role:label"
   },
-  "historyEmptyStateTitle": "No Meals Logged",
-  "@historyEmptyStateTitle": {
+  "foodNameLabelText": "Food Name",
+  "@foodNameLabelText": {
+    "description": "role:label"
+  },
+  "foodNameRequired": "Food name cannot be empty.",
+  "@foodNameRequired": {
+    "description": "role:label"
+  },
+  "gallerySource": "Фото галерия",
+  "@gallerySource": {
+    "description": "role:label"
+  },
+  "goalStat": "Цел",
+  "@goalStat": {
+    "description": "role:label"
+  },
+  "history": "History",
+  "@history": {
     "description": "role:label"
   },
   "historyEmptySubtitle": "Start tracking your meals by adding your first entry.",
+  "@historyEmptySubtitle": {
+    "description": "role:label"
+  },
   "historyEmptyTitle": "No Meals Logged Yet!",
+  "@historyEmptyTitle": {
+    "description": "role:label"
+  },
   "historyScreenTitle": "Meal History",
   "@historyScreenTitle": {
     "description": "role:appbar_title"
@@ -187,8 +361,14 @@
     "description": "role:label"
   },
   "historyTitle": "История",
+  "@historyTitle": {
+    "description": "role:label"
+  },
   "home": "Home",
-  "homeScreenTitle": "Today's Meals",
+  "@home": {
+    "description": "role:label"
+  },
+  "homeScreenTitle": "MealVista",
   "@homeScreenTitle": {
     "description": "role:appbar_title"
   },
@@ -197,111 +377,86 @@
     "description": "role:label"
   },
   "homeTitle": "CalorieCam",
-  "identifiedItemsTitle": "Identified Items",
-  "@identifiedItemsTitle": {
+  "@homeTitle": {
     "description": "role:label"
   },
   "imageCapturedProcessing": "Image captured, processing...",
+  "@imageCapturedProcessing": {
+    "description": "role:label"
+  },
   "imageSelected": "Image selected",
+  "@imageSelected": {
+    "description": "role:label"
+  },
+  "initializingCamera": "Initializing camera...",
+  "@initializingCamera": {
+    "description": "role:label"
+  },
   "invalidCalories": "Please enter a valid positive number for calories.",
   "@invalidCalories": {
     "description": "role:label"
   },
   "invalidNumber": "Please enter a valid number",
+  "@invalidNumber": {
+    "description": "role:label"
+  },
   "keysClearedSuccessfully": "API keys cleared successfully!",
+  "@keysClearedSuccessfully": {
+    "description": "role:label"
+  },
   "keysSavedSuccessfully": "API keys saved successfully!",
+  "@keysSavedSuccessfully": {
+    "description": "role:label"
+  },
   "languageCode": "Language Code",
+  "@languageCode": {
+    "description": "role:label"
+  },
   "loadingCamera": "Loading camera...",
+  "@loadingCamera": {
+    "description": "role:label"
+  },
   "loggingMeal": "Log Meal",
+  "@loggingMeal": {
+    "description": "role:label"
+  },
   "logMeal": "Log Meal",
+  "@logMeal": {
+    "description": "role:label"
+  },
   "logMealButton": "Запис на хранене",
+  "@logMealButton": {
+    "description": "role:button"
+  },
   "macronutrientsLabel": "Macronutrients",
   "@macronutrientsLabel": {
     "description": "role:label"
   },
   "manualEntry": "Manual Entry",
+  "@manualEntry": {
+    "description": "role:label"
+  },
   "manualEntryButton": "Manual Entry",
-  "manualEntryDescription": "Enter your meal details below.",
-  "manualMealCaloriesHint": "e.g., 500",
-  "@manualMealCaloriesHint": {
-    "description": "role:field_hint"
-  },
-  "manualMealCaloriesInvalid": "Please enter a valid positive number.",
-  "@manualMealCaloriesInvalid": {
-    "description": "role:label"
-  },
-  "manualMealCaloriesLabel": "Estimated Calories (kcal)",
-  "@manualMealCaloriesLabel": {
-    "description": "role:label"
-  },
-  "manualMealCaloriesRequired": "Estimated Calories cannot be empty.",
-  "@manualMealCaloriesRequired": {
-    "description": "role:label"
-  },
-  "manualMealDescriptionHint": "e.g., with avocado and balsamic dressing",
-  "@manualMealDescriptionHint": {
-    "description": "role:field_hint"
-  },
-  "manualMealDescriptionLabel": "Description (Optional)",
-  "@manualMealDescriptionLabel": {
-    "description": "role:label"
-  },
-  "manualMealEntryScreenTitle": "Manual Meal Entry",
-  "@manualMealEntryScreenTitle": {
-    "description": "role:appbar_title"
-  },
-  "manualMealEntryTitle": "Manual Meal Entry",
-  "manualMealNameHint": "e.g., Chicken Salad",
-  "@manualMealNameHint": {
-    "description": "role:field_hint"
-  },
-  "manualMealNameLabel": "Meal Name",
-  "@manualMealNameLabel": {
-    "description": "role:label"
-  },
-  "manualMealNameRequired": "Meal Name cannot be empty.",
-  "@manualMealNameRequired": {
-    "description": "role:label"
-  },
-  "manualMealSaveButton": "Log Meal",
-  "@manualMealSaveButton": {
+  "@manualEntryButton": {
     "description": "role:button"
   },
-  "manualMealSavedSuccessfully": "Meal logged successfully!",
-  "@manualMealSavedSuccessfully": {
+  "manualEntryDescription": "Enter your meal details below.",
+  "@manualEntryDescription": {
+    "description": "role:paragraph"
+  },
+  "manualMealEntryTitle": "Manual Meal Entry",
+  "@manualMealEntryTitle": {
     "description": "role:label"
   },
-  "manualMealSaveError": "Failed to log meal: {error}",
-  "@manualMealSaveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    },
+  "mealAnalysis": "Meal Analysis",
+  "@mealAnalysis": {
     "description": "role:label"
-  },
-  "mealAnalysisFailed": "Meal Analysis Failed",
-  "@mealAnalysisFailed": {
-    "description": "role:label"
-  },
-  "mealAnalysisFailedError": "Meal analysis failed: {error}",
-  "@mealAnalysisFailedError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    },
-    "description": "role:label"
-  },
-  "mealAnalysisScreenTitle": "Meal Analysis",
-  "@mealAnalysisScreenTitle": {
-    "description": "role:appbar_title"
   },
   "mealCalories": "{calories} kcal",
   "@mealCalories": {
     "placeholders": {
       "calories": {
-        "type": "Object"
+        "type": "String"
       }
     },
     "description": "role:label"
@@ -312,51 +467,26 @@
       "arg0": {
         "type": "Object"
       }
-    }
-  },
-  "mealDetailScreenTitle": "Meal Details",
-  "@mealDetailScreenTitle": {
-    "description": "role:appbar_title"
-  },
-  "mealDetailsTitle": "Meal Details",
-  "@mealDetailsTitle": {
+    },
     "description": "role:label"
   },
   "mealImageSemanticLabel": "Image of {mealName}",
   "@mealImageSemanticLabel": {
     "placeholders": {
       "mealName": {
-        "type": "Object"
+        "type": "String"
       }
     },
     "description": "role:label"
   },
-  "mealLogCardCalories": "kcal",
-  "@mealLogCardCalories": {
-    "description": "role:label"
-  },
-  "mealLogCardDeleteConfirmCancel": "Cancel",
-  "@mealLogCardDeleteConfirmCancel": {
-    "description": "role:label"
-  },
-  "mealLogCardDeleteConfirmDelete": "Delete",
-  "@mealLogCardDeleteConfirmDelete": {
-    "description": "role:label"
-  },
-  "mealLogCardDeleteConfirmMessage": "Are you sure you want to delete this meal log?",
-  "@mealLogCardDeleteConfirmMessage": {
-    "description": "role:paragraph"
-  },
-  "mealLogCardDeleteConfirmTitle": "Delete Meal",
-  "@mealLogCardDeleteConfirmTitle": {
-    "description": "role:label"
-  },
-  "mealLogCardNoDescription": "No description",
-  "@mealLogCardNoDescription": {
-    "description": "role:paragraph"
-  },
   "mealLoggedSuccessfully": "Meal logged successfully!",
+  "@mealLoggedSuccessfully": {
+    "description": "role:label"
+  },
   "mealName": "Meal Name",
+  "@mealName": {
+    "description": "role:label"
+  },
   "mealNameLabel": "Meal Name",
   "@mealNameLabel": {
     "description": "role:label"
@@ -366,6 +496,9 @@
     "description": "role:label"
   },
   "mealSavedSuccess": "Meal logged successfully!",
+  "@mealSavedSuccess": {
+    "description": "role:label"
+  },
   "mealSavedSuccessfully": "Meal saved successfully!",
   "@mealSavedSuccessfully": {
     "description": "role:label"
@@ -374,123 +507,133 @@
   "@mealSaveFailed": {
     "placeholders": {
       "error": {
-        "type": "Object"
+        "type": "String"
       }
     },
     "description": "role:label"
   },
   "mealsForDayLabel": "Meals for this day",
-  "mealTappedMessage": "Tapped on {mealName}",
-  "mealTypeLabel": "Meal Type",
-  "@mealTypeLabel": {
+  "@mealsForDayLabel": {
     "description": "role:label"
+  },
+  "mealTappedMessage": "Tapped on {mealName}",
+  "@mealTappedMessage": {
+    "placeholders": {
+      "mealName": {
+        "type": "String"
+      }
+    },
+    "description": "role:paragraph"
   },
   "navHistory": "История",
+  "@navHistory": {
+    "description": "role:label"
+  },
   "navHome": "Начало",
+  "@navHome": {
+    "description": "role:label"
+  },
   "navProfile": "Профил",
-  "newMealEntryCameraError": "Camera error. Please use manual entry.",
-  "@newMealEntryCameraError": {
+  "@navProfile": {
     "description": "role:label"
   },
-  "newMealEntryCameraErrorFallback": "Camera error. Using manual entry.",
-  "@newMealEntryCameraErrorFallback": {
-    "description": "role:label"
-  },
-  "newMealEntryCameraErrorMessage": "An error occurred with the camera. You can still log meals manually.",
-  "@newMealEntryCameraErrorMessage": {
-    "description": "role:paragraph"
-  },
-  "newMealEntryCameraErrorTitle": "Camera Error",
-  "@newMealEntryCameraErrorTitle": {
-    "description": "role:label"
-  },
-  "newMealEntryCameraNotAvailableFallback": "Camera not available. Using manual entry.",
-  "@newMealEntryCameraNotAvailableFallback": {
-    "description": "role:label"
-  },
-  "newMealEntryCameraOption": "Take a Photo",
-  "@newMealEntryCameraOption": {
-    "description": "role:label"
-  },
-  "newMealEntryCameraPermissionDeniedFallback": "Camera permission denied. Using manual entry.",
-  "@newMealEntryCameraPermissionDeniedFallback": {
-    "description": "role:label"
-  },
-  "newMealEntryCancel": "Cancel",
-  "@newMealEntryCancel": {
-    "description": "role:label"
-  },
-  "newMealEntryManualEntryButton": "Manual Entry",
-  "@newMealEntryManualEntryButton": {
-    "description": "role:button"
-  },
-  "newMealEntryManualOption": "Enter Manually",
-  "@newMealEntryManualOption": {
-    "description": "role:label"
-  },
-  "newMealEntryNoCameraAvailable": "No camera available. Please use manual entry.",
-  "@newMealEntryNoCameraAvailable": {
-    "description": "role:label"
-  },
-  "newMealEntryNoCameraAvailableMessage": "No camera found on this device. You can still log meals manually.",
-  "@newMealEntryNoCameraAvailableMessage": {
-    "description": "role:paragraph"
-  },
-  "newMealEntryNoCameraAvailableTitle": "Camera Not Available",
-  "@newMealEntryNoCameraAvailableTitle": {
-    "description": "role:label"
-  },
-  "newMealEntryNoCameraPermission": "No camera permission. Please use manual entry.",
-  "@newMealEntryNoCameraPermission": {
-    "description": "role:label"
-  },
-  "newMealEntryNoCameraPermissionMessage": "Camera access is required to take meal photos. You can still log meals manually.",
-  "@newMealEntryNoCameraPermissionMessage": {
-    "description": "role:paragraph"
-  },
-  "newMealEntryNoCameraPermissionTitle": "Camera Permission Denied",
-  "@newMealEntryNoCameraPermissionTitle": {
-    "description": "role:label"
-  },
-  "newMealEntryOkButton": "OK",
-  "@newMealEntryOkButton": {
-    "description": "role:button"
-  },
-  "newMealEntryTitle": "New Meal Entry",
-  "@newMealEntryTitle": {
+  "noAnalysisToSave": "No analysis results to save.",
+  "@noAnalysisToSave": {
     "description": "role:label"
   },
   "noCamerasFound": "No Cameras Found",
+  "@noCamerasFound": {
+    "description": "role:label"
+  },
   "noHistorySubtitle": "Историята на храненията ви ще се появи тук, след като започнете да записвате хранения.",
+  "@noHistorySubtitle": {
+    "description": "role:paragraph"
+  },
   "noHistoryTitle": "Все още няма записани хранения",
-  "noIdentifiedItems": "No specific items identified by AI.",
-  "@noIdentifiedItems": {
+  "@noHistoryTitle": {
     "description": "role:label"
   },
   "noMealsLoggedForDay": "No meals logged for this day.",
+  "@noMealsLoggedForDay": {
+    "description": "role:label"
+  },
   "noMealsLoggedToday": "Днес все още няма записани хранения",
+  "@noMealsLoggedToday": {
+    "description": "role:label"
+  },
   "noMealsYetMessage": "No meals logged yet.",
+  "@noMealsYetMessage": {
+    "description": "role:paragraph"
+  },
+  "notAvailable": "Not Available",
+  "@notAvailable": {
+    "description": "role:label"
+  },
   "notificationsComingSoon": "Функцията за известия скоро ще бъде налична!",
+  "@notificationsComingSoon": {
+    "description": "role:label"
+  },
   "notificationsTooltip": "Известия",
+  "@notificationsTooltip": {
+    "description": "role:label"
+  },
   "openAiApiKeyHint": "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "@openAiApiKeyHint": {
+    "description": "role:field_hint"
+  },
   "openAiApiKeyLabel": "OpenAI API Key",
+  "@openAiApiKeyLabel": {
+    "description": "role:label"
+  },
   "openAiKeyInvalidFormat": "OpenAI key should start with ",
+  "@openAiKeyInvalidFormat": {
+    "description": "role:label"
+  },
   "openAiSettingsTitle": "OpenAI API Settings",
+  "@openAiSettingsTitle": {
+    "description": "role:label"
+  },
   "openSettings": "Open Settings",
+  "@openSettings": {
+    "description": "role:label"
+  },
   "openSettingsButton": "Open Settings",
+  "@openSettingsButton": {
+    "description": "role:button"
+  },
   "photoCaptured": "Photo captured",
+  "@photoCaptured": {
+    "description": "role:label"
+  },
   "photoOfMealName": "Photo of {mealName}",
+  "@photoOfMealName": {
+    "placeholders": {
+      "mealName": {
+        "type": "String"
+      }
+    },
+    "description": "role:label"
+  },
   "pickFromGallery": "Pick from Gallery",
   "@pickFromGallery": {
     "description": "role:label"
   },
+  "pictureCaptured": "Picture captured!",
+  "@pictureCaptured": {
+    "description": "role:label"
+  },
   "pleaseGrantCameraPermission": "Please grant camera permission in settings to use this feature.",
+  "@pleaseGrantCameraPermission": {
+    "description": "role:label"
+  },
   "pleaseSignIn": "Please sign in to use the app.",
-  "pleaseWait": "Please wait while we analyze your meal.",
-  "@pleaseWait": {
+  "@pleaseSignIn": {
     "description": "role:label"
   },
   "profile": "Profile",
+  "@profile": {
+    "description": "role:label"
+  },
   "profileCalorieGoalInvalid": "Please enter a valid positive number.",
   "@profileCalorieGoalInvalid": {
     "description": "role:label"
@@ -511,24 +654,27 @@
   "@profileDisplayNameRequired": {
     "description": "role:label"
   },
-  "profileEmailLabel": "Email",
+  "profileEmailLabel": "Profile Email Label",
   "@profileEmailLabel": {
     "description": "role:label"
   },
-  "profileErrorMessage": "Error loading profile: {error}",
+  "profileErrorMessage": "Profile Error Message {arg0}",
   "@profileErrorMessage": {
+    "description": "role:paragraph",
     "placeholders": {
-      "error": {
+      "arg0": {
         "type": "Object"
       }
-    },
-    "description": "role:paragraph"
+    }
   },
   "profileNoDataMessage": "No profile data available.",
   "@profileNoDataMessage": {
     "description": "role:paragraph"
   },
   "profileNotAvailable": "Профилът не е наличен.",
+  "@profileNotAvailable": {
+    "description": "role:label"
+  },
   "profileNotLoggedInMessage": "Please sign in to view your profile.",
   "@profileNotLoggedInMessage": {
     "description": "role:paragraph"
@@ -537,14 +683,14 @@
   "@profileSavedSuccessfully": {
     "description": "role:label"
   },
-  "profileSaveError": "Failed to save profile: {error}",
+  "profileSaveError": "Failed to save profile:  {arg0}",
   "@profileSaveError": {
+    "description": "role:label",
     "placeholders": {
-      "error": {
+      "arg0": {
         "type": "Object"
       }
-    },
-    "description": "role:label"
+    }
   },
   "profileSaveErrorNoUser": "Cannot save profile: User not logged in.",
   "@profileSaveErrorNoUser": {
@@ -563,23 +709,70 @@
     "description": "role:label"
   },
   "profileTitle": "Профил",
+  "@profileTitle": {
+    "description": "role:label"
+  },
   "proteinGrams": "Protein (g)",
+  "@proteinGrams": {
+    "description": "role:label"
+  },
   "proteinLabel": "Protein (g)",
   "@proteinLabel": {
     "description": "role:label"
   },
   "providerKeysDescription": "Enter your personal API keys below to use your own provider services instead of the managed NativeVibe services. Leave blank to use NativeVibe managed services.",
+  "@providerKeysDescription": {
+    "description": "role:paragraph"
+  },
   "providerKeysSubtitle": "Configure your own AI, Auth, and Data provider keys.",
+  "@providerKeysSubtitle": {
+    "description": "role:label"
+  },
   "providerKeysTitle": "Provider API Keys",
+  "@providerKeysTitle": {
+    "description": "role:label"
+  },
   "remainingCalories": "Remaining Calories {arg0}",
+  "@remainingCalories": {
+    "placeholders": {
+      "arg0": {
+        "type": "String"
+      }
+    },
+    "description": "role:label"
+  },
   "requiredField": "This field is required",
-  "retryButton": "Retry",
+  "@requiredField": {
+    "description": "role:label"
+  },
+  "retake": "Retake",
+  "@retake": {
+    "description": "role:label"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "role:label"
+  },
+  "retryAnalysis": "Retry Analysis",
+  "@retryAnalysis": {
+    "description": "role:label"
+  },
+  "retryButton": "Опитай отново",
   "@retryButton": {
     "description": "role:button"
   },
   "saveButton": "Запази",
+  "@saveButton": {
+    "description": "role:button"
+  },
   "saveKeysButton": "Save Keys",
+  "@saveKeysButton": {
+    "description": "role:button"
+  },
   "saveMeal": "Save Meal",
+  "@saveMeal": {
+    "description": "role:label"
+  },
   "saveMealButton": "Save Meal",
   "@saveMealButton": {
     "description": "role:button"
@@ -589,40 +782,119 @@
     "description": "role:label"
   },
   "saveSettingsButton": "Save Settings",
+  "@saveSettingsButton": {
+    "description": "role:button"
+  },
   "saveSettingsTooltip": "Save Settings",
+  "@saveSettingsTooltip": {
+    "description": "role:label"
+  },
   "scriptCode": "Script Code",
+  "@scriptCode": {
+    "description": "role:label"
+  },
   "selectMealTypeDialogTitle": "Изберете вид хранене",
+  "@selectMealTypeDialogTitle": {
+    "description": "role:label"
+  },
   "settingsSavedSuccess": "Settings saved. Restart app to apply changes.",
+  "@settingsSavedSuccess": {
+    "description": "role:label"
+  },
   "settingsSemanticLabel": "Settings",
+  "@settingsSemanticLabel": {
+    "description": "role:setting_title"
+  },
   "settingsTitle": "Настройки",
+  "@settingsTitle": {
+    "description": "role:setting_title"
+  },
   "signedOutSuccessfully": "Signed out successfully.",
+  "@signedOutSuccessfully": {
+    "description": "role:label"
+  },
   "signInAnonymously": "Sign In Anonymously",
+  "@signInAnonymously": {
+    "description": "role:label"
+  },
   "signOut": "Sign Out",
+  "@signOut": {
+    "description": "role:label"
+  },
   "signOutButton": "Изход",
+  "@signOutButton": {
+    "description": "role:button"
+  },
   "signOutConfirmationMessage": "Сигурни ли сте, че искате да излезете?",
+  "@signOutConfirmationMessage": {
+    "description": "role:paragraph"
+  },
   "signOutConfirmationTitle": "Изход?",
+  "@signOutConfirmationTitle": {
+    "description": "role:label"
+  },
+  "switchCamera": "Switch Camera",
+  "@switchCamera": {
+    "description": "role:label"
+  },
   "takePhoto": "Take Photo",
+  "@takePhoto": {
+    "description": "role:label"
+  },
   "takePicture": "Take Picture",
+  "@takePicture": {
+    "description": "role:label"
+  },
+  "thisMayTakeAMoment": "This may take a moment as AI processes the image.",
+  "@thisMayTakeAMoment": {
+    "description": "role:label"
+  },
   "todayLabel": "Today",
+  "@todayLabel": {
+    "description": "role:label"
+  },
   "todaysMeals": "Today",
-  "todaysMealsListEmptyState": "No meals logged yet today. Tap + to add one!",
-  "@todaysMealsListEmptyState": {
+  "@todaysMeals": {
     "description": "role:label"
   },
   "todaysMealsTitle": "Днес",
+  "@todaysMealsTitle": {
+    "description": "role:label"
+  },
   "totalCaloriesLabel": "Total Calories",
-  "unknownMeal": "Unknown Meal",
-  "@unknownMeal": {
+  "@totalCaloriesLabel": {
+    "description": "role:label"
+  },
+  "unknownError": "An unknown error occurred.",
+  "@unknownError": {
     "description": "role:label"
   },
   "useByokMode": "Use Bring Your Own Key (BYOK) Mode",
+  "@useByokMode": {
+    "description": "role:label"
+  },
   "useByokModeSubtitle": "Use your own API keys instead of NativeVibe managed services.",
+  "@useByokModeSubtitle": {
+    "description": "role:label"
+  },
   "useCamera": "Use Camera",
+  "@useCamera": {
+    "description": "role:label"
+  },
   "useCameraButtonToStart": "Използвайте бутона на камерата по-долу, за да започнете!",
-  "userNotesLabel": "User Notes (Optional)",
-  "@userNotesLabel": {
+  "@useCameraButtonToStart": {
+    "description": "role:label"
+  },
+  "usePhoto": "Use Photo",
+  "@usePhoto": {
     "description": "role:label"
   },
   "welcomeMessage": "Welcome to KeyHarbor!",
-  "yesterdayLabel": "Yesterday"
+  "@welcomeMessage": {
+    "description": "role:paragraph"
+  },
+  "yesterdayLabel": "Yesterday",
+  "@yesterdayLabel": {
+    "description": "role:label"
+  }
 }

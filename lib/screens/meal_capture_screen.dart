@@ -5,9 +5,9 @@ import 'package:camera/camera.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
-import 'package:meal_mirror/widgets/manual_meal_form.dart';
-import 'package:meal_mirror/providers/meal_provider.dart'; // Assuming this exists
-import 'package:meal_mirror/gen_l10n/app_localizations.dart'; // Assuming this exists
+import 'package:macro_muse/widgets/manual_meal_form.dart';
+import 'package:macro_muse/providers/meal_provider.dart'; // Assuming this exists
+import 'package:macro_muse/gen_l10n/app_localizations.dart'; // Assuming this exists
 
 // ARCHITECTURE: Enum for camera state management
 enum _CameraState {

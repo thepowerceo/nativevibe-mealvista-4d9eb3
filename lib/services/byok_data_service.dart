@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:meal_mirror/services/data_service.dart';
+import 'package:macro_muse/services/data_service.dart';
 
 // ARCHITECTURE: Placeholder BYOK data service.
 // TRADEOFF: This is a dummy implementation as no specific BYOK data provider was specified.
